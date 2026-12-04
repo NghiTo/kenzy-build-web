@@ -9,6 +9,15 @@
 - **Do not use Tailwind CSS.** Do not reinstall `tailwindcss` or use utility-class `className`s.
 - **Use styled-components** for all styling. Theme: `src/styles/theme.ts`, global styles: `src/styles/GlobalStyle.ts`, SSR registry: `src/lib/registry.tsx`.
 
+## Typography
+- Only three text sizes exist; never set `font-family`/`font-size`/`font-weight` by hand:
+  - `sm`: Fira Code 500 (`theme.fonts.mono`)
+  - `md`: DM Sans 400 (`theme.fonts.sans`), the default body text
+  - `lg`: Syne 800 (`theme.fonts.display`)
+- Fonts are loaded in `src/styles/fonts.ts`; tokens live in `src/styles/theme.ts`.
+- For plain text use `<Text $size="sm|md|lg" as="h1|span|...">` from `@/components/ui/Text`.
+- To give another styled-component a text style, use the presets in `src/styles/typography.ts`: `${typography.sm}`.
+
 ## No primitive HTML tags in components
 - Never write `<div>`, `<p>`, `<h1>`, `<a>`, `<button>`, `<span>`, etc. directly in JSX.
 - Always create a styled-component (`styled.div`, `styled.p`, ...) and use that instead.
