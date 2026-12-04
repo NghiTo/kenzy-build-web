@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kenzy Build
+
+A multi-game companion website, in the spirit of stats and build sites such as op.gg. The goal is to help players find strong builds and useful game data for the games they play.
+
+## Supported Games
+
+| Game | Status | Focus |
+| --- | --- | --- |
+| Deadlock | In progress | Hero item builds |
+| Valorant | Planned | TBD |
+| League of Legends | Planned | TBD |
+| Counter-Strike 2 | Planned | TBD |
+
+The project is new, so work starts with **Deadlock**. The other games will be added one at a time once the Deadlock section is stable.
+
+## Deadlock
+
+The Deadlock section focuses on **item builds for heroes**.
+
+Planned features:
+
+- **Hero list**: browse all heroes, with search and filtering.
+- **Hero page**: hero overview, abilities and recommended builds.
+- **Item builds**: item choices grouped by game phase (early, mid, late), covering Weapon, Vitality and Spirit items.
+- **Item database**: every shop item with its category, tier, cost and effects.
+
+Where the data comes from, and how often it is refreshed, is still to be decided.
+
+## Tech Stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack)
+- [React 19](https://react.dev)
+- [TypeScript](https://www.typescriptlang.org)
+- [styled-components 6](https://styled-components.com) for styling. Tailwind CSS is not used.
+- ESLint, configured to enforce the project conventions below.
 
 ## Getting Started
 
-First, run the development server:
+Requirements: Node.js 20 or newer, and npm.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm start` | Run the production build |
+| `npm run lint` | Run ESLint |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/            # Routes (App Router)
+  components/     # UI components, one folder per component
+    <Name>/
+      index.tsx   # Markup: styled-components + text from constants
+      styles.ts   # styled-components for this component
+  constants/      # All UI text, labels, URLs and metadata
+  lib/            # Shared utilities (e.g. styled-components SSR registry)
+  styles/         # Theme, global styles and providers
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Conventions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The full rules are in [CLAUDE.md](CLAUDE.md). In short:
 
-## Deploy on Vercel
+- **English only**: code, comments, UI text, commit messages and docs are all written in English.
+- **styled-components only**: no Tailwind CSS.
+- **No primitive HTML tags in components**: don't write `<div>`, `<p>`, `<a>` and so on directly in JSX. Wrap each one in a styled-component and use that instead. The only exception is `<html>` and `<body>` in the root layout.
+- **No hardcoded text**: all strings live in `src/constants/` and are imported from `@/constants`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`npm run lint` checks these rules, so run it before committing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Roadmap
+
+- [x] Project setup (Next.js, styled-components, lint rules)
+- [ ] Deadlock: hero list
+- [ ] Deadlock: item database
+- [ ] Deadlock: hero item builds
+- [ ] Valorant
+- [ ] League of Legends
+- [ ] Counter-Strike 2
+
+## Disclaimer
+
+Kenzy Build is a fan-made project. It is not affiliated with or endorsed by Valve, Riot Games or OP.GG. All game names, assets and trademarks belong to their respective owners.
