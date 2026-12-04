@@ -1,3 +1,6 @@
+// Every px value must be a multiple of 8 (see CLAUDE.md > 8px grid).
+const GRID = 8;
+
 export const theme = {
   colors: {
     background: "#ffffff",
@@ -16,19 +19,30 @@ export const theme = {
     extraBold: 800,
   },
   fontSizes: {
-    sm: "14px",
-    md: "16px",
-    lg: "32px",
+    sm: "16px",
+    md: "24px",
+    lg: "40px",
   },
   lineHeights: {
-    sm: 1.5,
-    md: 1.6,
-    lg: 1.2,
+    sm: "24px",
+    md: "32px",
+    lg: "48px",
+  },
+  radii: {
+    sm: "8px",
+    md: "16px",
+    pill: "1000px",
+  },
+  borderWidths: {
+    thin: "1px",
+    thick: "2px",
   },
   breakpoints: {
     sm: "640px",
     md: "768px",
   },
+  // space(1) = "8px", space(3) = "24px", space(0.5) is not allowed.
+  space: (multiplier: number) => `${Math.round(multiplier) * GRID}px`,
 } as const;
 
 export type AppTheme = typeof theme;

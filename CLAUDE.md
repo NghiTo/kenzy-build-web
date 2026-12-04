@@ -9,6 +9,13 @@
 - **Do not use Tailwind CSS.** Do not reinstall `tailwindcss` or use utility-class `className`s.
 - **Use styled-components** for all styling. Theme: `src/styles/theme.ts`, global styles: `src/styles/GlobalStyle.ts`, SSR registry: `src/lib/registry.tsx`.
 
+## 8px grid
+- **Every `px` value must be a multiple of 8** (8, 16, 24, 32, ...). This covers spacing, sizes, radii, font sizes, line heights, breakpoints, etc.
+- Prefer theme tokens over raw values: `theme.space(n)` returns `n * 8px` (e.g. `theme.space(3)` → `24px`), plus `theme.radii`, `theme.fontSizes`, `theme.lineHeights`.
+- Only exception: border/outline widths of `1px` or `2px`; use `theme.borderWidths.thin` / `thick`.
+- Fully rounded (pill) corners use `theme.radii.pill` (`1000px`).
+- Do not dodge the rule with other units (`rem`, `em`) for fixed sizes.
+
 ## Typography
 - Only three text sizes exist; never set `font-family`/`font-size`/`font-weight` by hand:
   - `sm`: Fira Code 500 (`theme.fonts.mono`)
@@ -38,4 +45,4 @@ src/components/<ComponentName>/
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
 
 ## Checks
-- ESLint enforces these rules (`react/jsx-no-literals`, `react/forbid-elements`, Tailwind imports banned). Run `npm run lint` before committing.
+- `npm run lint` enforces these rules: ESLint (`react/jsx-no-literals`, `react/forbid-elements`, Tailwind imports banned) plus `scripts/check-px.mjs` (8px grid). Run it before committing.
