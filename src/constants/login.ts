@@ -2,12 +2,6 @@ export const LOGIN_TEXT = {
   pageTitle: "Game Vault Login — Host",
   brand: "Private Vault",
   privateBadge: "Private",
-  languageLabel: "Language",
-  languages: [
-    { code: "vi", label: "VI" },
-    { code: "en", label: "EN" },
-  ],
-  activeLanguage: "en",
   heading: "Welcome, Host",
   subtitle: "Enter your personal password to unlock your private game vault and pick tonight’s game.",
   passwordLabel: "Vault password",

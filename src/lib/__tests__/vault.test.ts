@@ -1,5 +1,5 @@
 import { VAULT_PASSWORD } from "@/constants";
-import { checkVaultPassword, isVaultUnlocked, unlockVault } from "../vault";
+import { checkVaultPassword, isVaultUnlocked, lockVault, unlockVault } from "../vault";
 
 describe("checkVaultPassword", () => {
   it.each(["", "   "])("rejects an empty password (%j)", (value) => {
@@ -28,5 +28,15 @@ describe("unlockVault / isVaultUnlocked", () => {
     unlockVault();
 
     expect(isVaultUnlocked()).toBe(true);
+  });
+});
+
+describe("lockVault", () => {
+  it("locks an unlocked vault again", () => {
+    unlockVault();
+
+    lockVault();
+
+    expect(isVaultUnlocked()).toBe(false);
   });
 });

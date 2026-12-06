@@ -3,7 +3,8 @@ import PasswordField from "@/components/PasswordField";
 import Icon from "@/components/ui/Icon";
 import { LOGIN_TEXT } from "@/constants";
 import { checkVaultPassword, type PasswordError } from "@/lib/vault";
-import { Form, SubmitButton } from "./styles";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { Form } from "./styles";
 
 type LoginFormProps = {
   onUnlock: () => void;
@@ -38,10 +39,10 @@ export default function LoginForm({ onUnlock }: LoginFormProps) {
         error={error ? LOGIN_TEXT.errors[error] : null}
         inputRef={inputRef}
       />
-      <SubmitButton type="submit">
+      <PrimaryButton type="submit">
         {LOGIN_TEXT.submit}
         <Icon name="arrowForward" />
-      </SubmitButton>
+      </PrimaryButton>
     </Form>
   );
 }

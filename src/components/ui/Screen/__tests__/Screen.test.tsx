@@ -10,7 +10,8 @@ describe("Screen", () => {
 
     expect(screen.getByText(CONTENT)).toHaveStyle({
       maxWidth: theme.sizes.screen,
-      padding: `${theme.space(3)} ${theme.space(2)}`,
+      gap: theme.space(3),
+      padding: `${theme.space(2)} ${theme.space(2)}`,
     });
   });
 });

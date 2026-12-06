@@ -12,6 +12,8 @@
 ## Mobile only
 - **The app targets phones only.** Do not build tablet or desktop layouts, and do not add breakpoints.
 - Every page renders inside `<Screen>` from `@/components/ui/Screen`: one column, max width `theme.sizes.screen` (392px), centered on wider windows.
+- Every page except the login screen is wrapped in `<VaultGuard>` (`@/components/VaultGuard`), which sends visitors back to login until the vault is unlocked.
+- Text shared by every screen (e.g. the language toggle) lives in `src/constants/common.ts`.
 - Touch targets are at least `theme.sizes.iconButton` (40px); main controls use `theme.sizes.control` (48px).
 
 ## 8px grid
@@ -50,7 +52,7 @@ src/components/<ComponentName>/
   styles.ts       # styled-components ("use client" at the top of the file)
 ```
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
-- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`) before writing new styles; put new reusable pieces there.
+- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`) before writing new styles; put new reusable pieces there.
 - Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
 

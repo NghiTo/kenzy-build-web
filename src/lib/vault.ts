@@ -24,3 +24,12 @@ export function isVaultUnlocked() {
     return false;
   }
 }
+
+// Forgets the unlock, so the next visit asks for the password again.
+export function lockVault() {
+  try {
+    sessionStorage.removeItem(VAULT_STORAGE_KEY);
+  } catch {
+    // Nothing stored if storage is unavailable.
+  }
+}
