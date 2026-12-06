@@ -35,12 +35,12 @@ export const theme = {
   fontSizes: {
     sm: "8px",
     md: "16px",
-    lg: "32px",
+    lg: "24px",
   },
   lineHeights: {
     sm: "16px",
     md: "24px",
-    lg: "40px",
+    lg: "32px",
   },
   radii: {
     sm: "8px",
@@ -63,6 +63,10 @@ export const theme = {
     iconButton: "40px",
     iconTile: "48px",
     chip: "24px",
+  },
+  // One-off sizes approved outside the 8px grid and the 3-size type scale.
+  exceptions: {
+    statusBadgeFontSize: "12px", // px-exception: owner-approved size for the game status badges
   },
   transitions: {
     stateChange: "100ms ease-out",

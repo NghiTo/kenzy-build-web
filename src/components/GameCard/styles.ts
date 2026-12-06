@@ -1,6 +1,7 @@
 "use client";
 
 import styled, { css } from "styled-components";
+import { typography } from "@/styles/typography";
 import type { GameStatus } from "@/types/games";
 
 type StatusProps = { $status: GameStatus };
@@ -29,7 +30,7 @@ export const Card = styled.article<StatusProps>`
 
 export const CardHeader = styled.div`
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: ${({ theme }) => theme.space(2)};
 `;
@@ -65,10 +66,10 @@ export const StatusBadge = styled.span<StatusProps>`
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  justify-content: center;
   gap: ${({ theme }) => theme.space(1)};
-  min-height: ${({ theme }) => theme.space(4)};
+  min-height: ${({ theme }) => theme.sizes.chip};
   padding: ${({ theme }) => `0 ${theme.space(2)}`};
-  white-space: nowrap;
   border-radius: ${({ theme }) => theme.radii.pill};
   background: ${({ theme, $status }) =>
     $status === "ready" ? theme.colors.tertiaryContainer : theme.colors.secondaryContainer};
@@ -98,4 +99,10 @@ export const MetaItem = styled.li`
   background: ${({ theme }) => theme.colors.surfaceContainerLow};
   color: ${({ theme }) => theme.colors.primary};
   font-variant-numeric: tabular-nums;
+`;
+
+// Status badge text: the sm type style at the owner-approved exception size (see theme.exceptions).
+export const StatusLabel = styled.span`
+  ${typography.sm}
+  font-size: ${({ theme }) => theme.exceptions.statusBadgeFontSize};
 `;

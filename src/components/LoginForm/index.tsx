@@ -38,7 +38,8 @@ export default function LoginForm({ onUnlock }: LoginFormProps) {
   };
 
   return (
-    <Form noValidate onSubmit={handleSubmit}>
+    // suppressHydrationWarning: browser password managers (e.g. Chrome on iOS) tag forms with their own attributes.
+    <Form noValidate onSubmit={handleSubmit} suppressHydrationWarning>
       <PasswordField
         key={fieldKey}
         value={password}

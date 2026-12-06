@@ -12,6 +12,7 @@ import {
   MetaItem,
   MetaList,
   StatusBadge,
+  StatusLabel,
   TitleGroup,
   Titles,
 } from "./styles";
@@ -35,15 +36,15 @@ export default function GameCard({ game }: GameCardProps) {
             <Text as="h2" id={`game-${game.id}`} $size={ready ? "lg" : "md"}>
               {game.title}
             </Text>
-            <Text $tone="onSurfaceVariant">{game.subtitle}</Text>
+            {game.subtitle && <Text $tone="onSurfaceVariant">{game.subtitle}</Text>}
           </Titles>
         </TitleGroup>
 
         <StatusBadge $status={game.status}>
           {!ready && <Icon name="schedule" size="sm" />}
-          <Text as="span" $size="md">
+          <StatusLabel>
             {GAMES_TEXT.status[game.status]}
-          </Text>
+          </StatusLabel>
         </StatusBadge>
       </CardHeader>
 

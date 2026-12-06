@@ -22,12 +22,13 @@
 - Only exception: border/outline widths of `1px` or `2px`; use `theme.borderWidths.thin` / `thick`.
 - Fully rounded (pill) corners use `theme.radii.pill` (`1000px`).
 - Do not dodge the rule with other units (`rem`, `em`) for fixed sizes.
+- Approved exceptions live in `theme.exceptions`, each marked with a `// px-exception:` comment that `check-px.mjs` skips. Only the project owner can approve one. Current: `statusBadgeFontSize` (12px) for the game status badges ("Ready", "Coming soon").
 
 ## Typography
 - Only three text sizes exist; never set `font-family`/`font-size`/`font-weight` by hand:
   - `sm`: JetBrains Mono 600, 8px / 16px line height (`theme.fonts.mono`), for small chips and badges
   - `md`: Be Vietnam Pro 400, 16px / 24px (`theme.fonts.sans`), the default body text
-  - `lg`: Fraunces 700, 32px / 40px (`theme.fonts.display`), for headings
+  - `lg`: Fraunces 700, 24px / 32px (`theme.fonts.display`), for headings
 - Fonts are loaded in `src/styles/fonts.ts` with the `vietnamese` subset; tokens live in `src/styles/theme.ts`.
 - For plain text use `<Text $size="sm|md|lg" as="h1|span|...">` from `@/components/ui/Text`.
 - To give another styled-component a text style, use the presets in `src/styles/typography.ts`: `${typography.sm}`.
@@ -56,6 +57,7 @@ src/components/<ComponentName>/
 - Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
 - `cacheComponents` is on, so Next.js keeps a page's state (including form inputs) alive when navigating away and back. Reset sensitive or one-off state (passwords, submitted forms) before navigating; see `node_modules/next/dist/docs/app/guides/preserving-ui-state.md`.
+- Browsers (e.g. Chrome on iOS) inject their own attributes into `<html>`, `<form>` and `<input>` before React loads, which causes hydration warnings. Put `suppressHydrationWarning` on every `<form>` and text/password `<input>` styled-component; `<html>` already has it in the root layout.
 
 ## Unit tests
 - **Every component must have a unit test** in a `__tests__` folder inside the component folder: `src/components/<Name>/__tests__/<Name>.test.tsx`. Import the component with `from ".."`.

@@ -12,7 +12,7 @@ export interface GameCardData {
   status: GameStatus;
   icon: IconName;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   description: string;
   meta?: readonly GameMeta[];
   action?: { label: string; href: string };

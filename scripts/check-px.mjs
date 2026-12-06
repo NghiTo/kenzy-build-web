@@ -1,5 +1,6 @@
 // Fails when a px value in src/ is not a multiple of 8.
-// Exception: border/outline widths of 1px or 2px.
+// Exceptions: border/outline widths of 1px or 2px, and lines marked with a
+// `px-exception:` comment (only for exceptions the project owner approved).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -7,6 +8,7 @@ const ROOT = join(import.meta.dirname, "..", "src");
 const EXTENSIONS = [".ts", ".tsx", ".css"];
 const PX_PATTERN = /(?<![\w.-])(\d+(?:\.\d+)?)px\b/g;
 const BORDER_LINE = /\b(border|outline|borderWidths)\b|\bthin\b|\bthick\b/;
+const EXCEPTION_MARKER = /px-exception:/;
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -21,6 +23,7 @@ for (const file of walk(ROOT)) {
   readFileSync(file, "utf8")
     .split("\n")
     .forEach((line, index) => {
+      if (EXCEPTION_MARKER.test(line)) return;
       for (const match of line.matchAll(PX_PATTERN)) {
         const value = Number(match[1]);
         if (value % 8 === 0) continue;

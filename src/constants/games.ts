@@ -31,7 +31,6 @@ export const GAMES: readonly GameCardData[] = [
     status: "comingSoon",
     icon: "mystery",
     title: "Imposter",
-    subtitle: "Find the imposter",
     description: "Secret word distribution and discussion timer will be added in the next update.",
   },
 ];

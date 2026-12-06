@@ -35,6 +35,8 @@ export default function PasswordField({ value, onChange, error, inputRef }: Pass
           onChange={(event) => onChange(event.target.value)}
           aria-describedby={error ? `${hintId} ${errorId}` : hintId}
           aria-invalid={error ? true : undefined}
+          // Browser password managers tag inputs with their own attributes before React loads.
+          suppressHydrationWarning
         />
         <ToggleButton
           type="button"

@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 // Root layout is the only place allowed to render <html>/<body> directly (required by Next.js).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={SITE_METADATA.lang} className={fontVariables}>
+    // suppressHydrationWarning: Chrome on iOS adds its own attribute (__gcrremoteframetoken) before React loads.
+    <html lang={SITE_METADATA.lang} className={fontVariables} suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>
