@@ -1,6 +1,6 @@
 import { renderWithTheme, screen } from "@/test/render";
 import { theme } from "@/styles/theme";
-import { Text } from ".";
+import { Text } from "..";
 
 const SAMPLE = "Sample text";
 
@@ -17,8 +17,8 @@ describe("Text", () => {
   });
 
   it.each([
-    ["sm", theme.fontSizes.sm, theme.fontWeights.medium],
-    ["lg", theme.fontSizes.lg, theme.fontWeights.extraBold],
+    ["sm", theme.fontSizes.sm, theme.fontWeights.semiBold],
+    ["lg", theme.fontSizes.lg, theme.fontWeights.bold],
   ] as const)("applies the %s style", (size, fontSize, fontWeight) => {
     renderWithTheme(<Text $size={size}>{SAMPLE}</Text>);
 
@@ -35,9 +35,9 @@ describe("Text", () => {
     expect(screen.getByRole("heading", { level: 1, name: SAMPLE })).toBeInTheDocument();
   });
 
-  it("uses the muted color when $muted is set", () => {
-    renderWithTheme(<Text $muted>{SAMPLE}</Text>);
+  it("uses the color token passed in $tone", () => {
+    renderWithTheme(<Text $tone="onSurfaceVariant">{SAMPLE}</Text>);
 
-    expect(screen.getByText(SAMPLE)).toHaveStyle({ color: theme.colors.muted });
+    expect(screen.getByText(SAMPLE)).toHaveStyle({ color: theme.colors.onSurfaceVariant });
   });
 });

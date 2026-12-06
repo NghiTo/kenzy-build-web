@@ -1,30 +1,31 @@
 # Kenzy Build
 
-A multi-game companion website, in the spirit of stats and build sites such as op.gg. The goal is to help players find strong builds and useful game data for the games they play.
+A collection of games I design myself, playable in the browser. The app is built for **phones only**.
 
-## Supported Games
+The game vault is locked behind a password screen. The check runs entirely in the browser (there is no backend), so it keeps casual visitors out but is not real security.
 
-| Game | Status | Focus |
+## Games
+
+| Game | Status | Audience |
 | --- | --- | --- |
-| Deadlock | In progress | Hero item builds |
-| Valorant | Planned | TBD |
-| League of Legends | Planned | TBD |
-| Counter-Strike 2 | Planned | TBD |
+| Werewolf | In progress | Game master |
 
-The project is new, so work starts with **Deadlock**. The other games will be added one at a time once the Deadlock section is stable.
+More games will be added later. For now, all work goes into **Werewolf**.
 
-## Deadlock
+## Werewolf
 
-The Deadlock section focuses on **item builds for heroes**.
+Werewolf is a social deduction party game. Players secretly get roles, and the village tries to find the werewolves before they are outnumbered.
 
-Planned features:
+This version is a tool **for the game master only**, the person who runs the game. Players do not use the app; the game master uses it to keep track of everything while running a session at the table.
 
-- **Hero list**: browse all heroes, with search and filtering.
-- **Hero page**: hero overview, abilities and recommended builds.
-- **Item builds**: item choices grouped by game phase (early, mid, late), covering Weapon, Vitality and Spirit items.
-- **Item database**: every shop item with its category, tier, cost and effects.
+Planned features (scope still being decided):
 
-Where the data comes from, and how often it is refreshed, is still to be decided.
+- **Game setup**: choose the number of players and the roles in play.
+- **Role assignment**: record which player holds which role.
+- **Night guide**: step through the roles that wake up each night, in order.
+- **Player tracker**: see who is alive or dead, and each player's role and status.
+- **Day phase**: discussion timer and vote tracking.
+- **Game log**: a record of what happened each night and day.
 
 ## Tech Stack
 
@@ -65,7 +66,7 @@ src/
   components/     # UI components, one folder per component
     <Name>/
       index.tsx       # Markup: styled-components + text from constants
-      index.test.tsx  # Unit test
+      __tests__/      # Unit tests (<Name>.test.tsx)
       styles.ts       # styled-components for this component
     ui/           # Shared building blocks (e.g. Text)
   constants/      # All UI text, labels, URLs and metadata
@@ -84,20 +85,16 @@ The full rules are in [CLAUDE.md](CLAUDE.md). In short:
 - **No primitive HTML tags in components**: don't write `<div>`, `<p>`, `<a>` and so on directly in JSX. Wrap each one in a styled-component and use that instead. The only exception is `<html>` and `<body>` in the root layout.
 - **No hardcoded text**: all strings live in `src/constants/` and are imported from `@/constants`.
 - **8px grid**: every `px` value is a multiple of 8. Border widths of 1px and 2px are the only exception.
-- **Unit tests**: every component has an `index.test.tsx` next to its `index.tsx`.
+- **Unit tests**: every component has a `__tests__` folder with its tests, e.g. `ui/Text/__tests__/Text.test.tsx`.
 
 `npm run lint` checks these rules, so run it and `npm test` before committing.
 
 ## Roadmap
 
-- [x] Project setup (Next.js, styled-components, lint rules)
-- [ ] Deadlock: hero list
-- [ ] Deadlock: item database
-- [ ] Deadlock: hero item builds
-- [ ] Valorant
-- [ ] League of Legends
-- [ ] Counter-Strike 2
-
-## Disclaimer
-
-Kenzy Build is a fan-made project. It is not affiliated with or endorsed by Valve, Riot Games or OP.GG. All game names, assets and trademarks belong to their respective owners.
+- [x] Project setup (Next.js, styled-components, Jest, lint rules)
+- [ ] Werewolf: game setup and role assignment
+- [ ] Werewolf: night guide
+- [ ] Werewolf: player tracker
+- [ ] Werewolf: day phase (timer and votes)
+- [ ] Werewolf: game log
+- [ ] More games (to be decided)

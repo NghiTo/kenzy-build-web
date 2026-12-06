@@ -17,9 +17,14 @@ export const GlobalStyle = createGlobalStyle`
   body {
     display: flex;
     flex-direction: column;
-    background: ${({ theme }) => theme.colors.background};
-    color: ${({ theme }) => theme.colors.foreground};
+    background: ${({ theme }) => theme.colors.surface};
+    color: ${({ theme }) => theme.colors.onSurface};
     ${typography.md}
     -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
   }
 `;

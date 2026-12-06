@@ -3,47 +3,68 @@ const GRID = 8;
 
 export const theme = {
   colors: {
-    background: "#ffffff",
-    foreground: "#171717",
-    muted: "#52525b",
-    border: "rgba(0, 0, 0, 0.08)",
+    primary: "#7D1017",
+    onPrimary: "#FFFFFF",
+    primaryContainer: "#9E2A2B",
+    focusRing: "rgba(125, 16, 23, 0.2)",
+    error: "#BA1A1A",
+    surface: "#FAF6F0",
+    surfaceContainerLowest: "#FFFFFF",
+    surfaceContainerLow: "#F4EFE6",
+    surfaceContainer: "#EDE6DA",
+    onSurface: "#251918",
+    onSurfaceVariant: "#58413F",
+    outline: "#8B716F",
+    outlineVariant: "#DFD6C7",
   },
   fonts: {
-    mono: "var(--font-fira-code), ui-monospace, monospace",
-    sans: "var(--font-dm-sans), Arial, Helvetica, sans-serif",
-    display: "var(--font-syne), Arial, Helvetica, sans-serif",
+    mono: "var(--font-jetbrains-mono), ui-monospace, monospace",
+    sans: "var(--font-be-vietnam-pro), Arial, Helvetica, sans-serif",
+    display: "var(--font-fraunces), Georgia, serif",
   },
   fontWeights: {
     regular: 400,
-    medium: 500,
-    extraBold: 800,
+    semiBold: 600,
+    bold: 700,
   },
   fontSizes: {
+    sm: "8px",
+    md: "16px",
+    lg: "32px",
+  },
+  lineHeights: {
     sm: "16px",
     md: "24px",
     lg: "40px",
   },
-  lineHeights: {
-    sm: "24px",
-    md: "32px",
-    lg: "48px",
-  },
   radii: {
     sm: "8px",
     md: "16px",
+    lg: "24px",
     pill: "1000px",
   },
   borderWidths: {
     thin: "1px",
     thick: "2px",
   },
-  breakpoints: {
-    sm: "640px",
-    md: "768px",
+  shadows: {
+    sm: "0 0 8px rgba(37, 25, 24, 0.08)",
+    md: "0 8px 24px rgba(37, 25, 24, 0.08)",
   },
-  // space(1) = "8px", space(3) = "24px", space(0.5) is not allowed.
+  sizes: {
+    // Mobile-only app: every screen is a single phone-width column.
+    screen: "392px",
+    control: "48px",
+    iconButton: "40px",
+    chip: "24px",
+  },
+  transitions: {
+    stateChange: "100ms ease-out",
+  },
+  // space(1) = "8px", space(3) = "24px". Fractions are rounded to stay on the grid.
   space: (multiplier: number) => `${Math.round(multiplier) * GRID}px`,
 } as const;
 
 export type AppTheme = typeof theme;
 export type TextSize = keyof AppTheme["fontSizes"];
+export type ColorToken = keyof AppTheme["colors"];

@@ -9,7 +9,7 @@ import type { TextSize } from "./theme";
 const sm = css`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
+  font-weight: ${({ theme }) => theme.fontWeights.semiBold};
   line-height: ${({ theme }) => theme.lineHeights.sm};
 `;
 
@@ -23,7 +23,7 @@ const md = css`
 const lg = css`
   font-family: ${({ theme }) => theme.fonts.display};
   font-size: ${({ theme }) => theme.fontSizes.lg};
-  font-weight: ${({ theme }) => theme.fontWeights.extraBold};
+  font-weight: ${({ theme }) => theme.fontWeights.bold};
   line-height: ${({ theme }) => theme.lineHeights.lg};
 `;
 

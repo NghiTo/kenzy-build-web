@@ -9,6 +9,11 @@
 - **Do not use Tailwind CSS.** Do not reinstall `tailwindcss` or use utility-class `className`s.
 - **Use styled-components** for all styling. Theme: `src/styles/theme.ts`, global styles: `src/styles/GlobalStyle.ts`, SSR registry: `src/lib/registry.tsx`.
 
+## Mobile only
+- **The app targets phones only.** Do not build tablet or desktop layouts, and do not add breakpoints.
+- Every page renders inside `<Screen>` from `@/components/ui/Screen`: one column, max width `theme.sizes.screen` (392px), centered on wider windows.
+- Touch targets are at least `theme.sizes.iconButton` (40px); main controls use `theme.sizes.control` (48px).
+
 ## 8px grid
 - **Every `px` value must be a multiple of 8** (8, 16, 24, 32, ...). This covers spacing, sizes, radii, font sizes, line heights, breakpoints, etc.
 - Prefer theme tokens over raw values: `theme.space(n)` returns `n * 8px` (e.g. `theme.space(3)` → `24px`), plus `theme.radii`, `theme.fontSizes`, `theme.lineHeights`.
@@ -18,10 +23,10 @@
 
 ## Typography
 - Only three text sizes exist; never set `font-family`/`font-size`/`font-weight` by hand:
-  - `sm`: Fira Code 500 (`theme.fonts.mono`)
-  - `md`: DM Sans 400 (`theme.fonts.sans`), the default body text
-  - `lg`: Syne 800 (`theme.fonts.display`)
-- Fonts are loaded in `src/styles/fonts.ts`; tokens live in `src/styles/theme.ts`.
+  - `sm`: JetBrains Mono 600, 8px / 16px line height (`theme.fonts.mono`), for small chips and badges
+  - `md`: Be Vietnam Pro 400, 16px / 24px (`theme.fonts.sans`), the default body text
+  - `lg`: Fraunces 700, 32px / 40px (`theme.fonts.display`), for headings
+- Fonts are loaded in `src/styles/fonts.ts` with the `vietnamese` subset; tokens live in `src/styles/theme.ts`.
 - For plain text use `<Text $size="sm|md|lg" as="h1|span|...">` from `@/components/ui/Text`.
 - To give another styled-component a text style, use the presets in `src/styles/typography.ts`: `${typography.sm}`.
 
@@ -45,8 +50,8 @@ src/components/<ComponentName>/
   styles.ts       # styled-components ("use client" at the top of the file)
 ```
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
-- Reuse the shared building blocks in `src/components/ui/` before writing new styles: `Text`, `Button` (`primary | secondary | link | icon`), `Badge`, `Icon`, `Container`, `LogoMark`.
-- Shared types live in `src/types/`; pure logic (e.g. `filterBuilds`) in `src/lib/` with tests in `src/lib/__tests__/`.
+- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`) before writing new styles; put new reusable pieces there.
+- Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
 
 ## Unit tests
