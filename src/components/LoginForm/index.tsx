@@ -13,6 +13,8 @@ type LoginFormProps = {
 export default function LoginForm({ onUnlock }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<PasswordError | null>(null);
+  // Bumped after a successful unlock to remount the field (back to hidden, empty).
+  const [fieldKey, setFieldKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (value: string) => {
@@ -28,12 +30,17 @@ export default function LoginForm({ onUnlock }: LoginFormProps) {
       inputRef.current?.focus();
       return;
     }
+    // With cacheComponents, Next.js keeps this page's state alive while hidden,
+    // so clear the password before leaving or it is still there after locking.
+    setPassword("");
+    setFieldKey((key) => key + 1);
     onUnlock();
   };
 
   return (
     <Form noValidate onSubmit={handleSubmit}>
       <PasswordField
+        key={fieldKey}
         value={password}
         onChange={handleChange}
         error={error ? LOGIN_TEXT.errors[error] : null}

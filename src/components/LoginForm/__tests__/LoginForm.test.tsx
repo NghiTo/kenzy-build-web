@@ -37,6 +37,17 @@ describe("LoginForm", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("clears and re-hides the password after a successful unlock", async () => {
+    renderWithTheme(<LoginForm onUnlock={jest.fn()} />);
+
+    await userEvent.click(screen.getByRole("button", { name: LOGIN_TEXT.showPassword }));
+    await userEvent.type(input(), VAULT_PASSWORD);
+    await submit();
+
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveAttribute("type", "password");
+  });
+
   it("unlocks with the correct password, also via the Enter key", async () => {
     const onUnlock = jest.fn();
     renderWithTheme(<LoginForm onUnlock={onUnlock} />);

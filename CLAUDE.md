@@ -55,6 +55,7 @@ src/components/<ComponentName>/
 - Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`) before writing new styles; put new reusable pieces there.
 - Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
+- `cacheComponents` is on, so Next.js keeps a page's state (including form inputs) alive when navigating away and back. Reset sensitive or one-off state (passwords, submitted forms) before navigating; see `node_modules/next/dist/docs/app/guides/preserving-ui-state.md`.
 
 ## Unit tests
 - **Every component must have a unit test** in a `__tests__` folder inside the component folder: `src/components/<Name>/__tests__/<Name>.test.tsx`. Import the component with `from ".."`.
