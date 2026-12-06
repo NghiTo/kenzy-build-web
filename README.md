@@ -33,6 +33,7 @@ Where the data comes from, and how often it is refreshed, is still to be decided
 - [TypeScript](https://www.typescriptlang.org)
 - [styled-components 6](https://styled-components.com) for styling. Tailwind CSS is not used.
 - ESLint, configured to enforce the project conventions below.
+- [Jest](https://jestjs.io) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro) for unit tests.
 
 ## Getting Started
 
@@ -52,7 +53,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run dev` | Start the development server |
 | `npm run build` | Build for production |
 | `npm start` | Run the production build |
-| `npm run lint` | Run ESLint |
+| `npm run lint` | Run ESLint and the project convention checks |
+| `npm test` | Run unit tests once |
+| `npm run test:watch` | Run unit tests in watch mode |
 
 ## Project Structure
 
@@ -61,11 +64,15 @@ src/
   app/            # Routes (App Router)
   components/     # UI components, one folder per component
     <Name>/
-      index.tsx   # Markup: styled-components + text from constants
-      styles.ts   # styled-components for this component
+      index.tsx       # Markup: styled-components + text from constants
+      index.test.tsx  # Unit test
+      styles.ts       # styled-components for this component
+    ui/           # Shared building blocks (e.g. Text)
   constants/      # All UI text, labels, URLs and metadata
   lib/            # Shared utilities (e.g. styled-components SSR registry)
-  styles/         # Theme, global styles and providers
+  styles/         # Theme, fonts, typography, global styles and providers
+  test/           # Test helpers (renderWithTheme)
+scripts/          # Convention checks run by `npm run lint`
 ```
 
 ## Conventions
@@ -76,8 +83,10 @@ The full rules are in [CLAUDE.md](CLAUDE.md). In short:
 - **styled-components only**: no Tailwind CSS.
 - **No primitive HTML tags in components**: don't write `<div>`, `<p>`, `<a>` and so on directly in JSX. Wrap each one in a styled-component and use that instead. The only exception is `<html>` and `<body>` in the root layout.
 - **No hardcoded text**: all strings live in `src/constants/` and are imported from `@/constants`.
+- **8px grid**: every `px` value is a multiple of 8. Border widths of 1px and 2px are the only exception.
+- **Unit tests**: every component has an `index.test.tsx` next to its `index.tsx`.
 
-`npm run lint` checks these rules, so run it before committing.
+`npm run lint` checks these rules, so run it and `npm test` before committing.
 
 ## Roadmap
 

@@ -39,10 +39,26 @@
 ## Component structure
 ```
 src/components/<ComponentName>/
-  index.tsx   # JSX only, using styled-components + text from constants
-  styles.ts   # styled-components ("use client" at the top of the file)
+  index.tsx       # JSX only, using styled-components + text from constants
+  __tests__/
+    <ComponentName>.test.tsx  # Unit test (required)
+  styles.ts       # styled-components ("use client" at the top of the file)
 ```
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
+- Reuse the shared building blocks in `src/components/ui/` before writing new styles: `Text`, `Button` (`primary | secondary | link | icon`), `Badge`, `Icon`, `Container`, `LogoMark`.
+- Shared types live in `src/types/`; pure logic (e.g. `filterBuilds`) in `src/lib/` with tests in `src/lib/__tests__/`.
+- Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
+
+## Unit tests
+- **Every component must have a unit test** in a `__tests__` folder inside the component folder: `src/components/<Name>/__tests__/<Name>.test.tsx`. Import the component with `from ".."`.
+- Test files must only live in `__tests__` folders, never next to source files.
+- Stack: Jest 30 (via `next/jest`) + React Testing Library + jest-dom, in jsdom (`jest.config.ts`, `jest.setup.ts`). `describe`/`it`/`expect`/`jest` are globals; do not import them.
+- Always render with `renderWithTheme` from `@/test/render` (wraps the styled-components `ThemeProvider`). Import `screen`, `userEvent`, etc. from the same module.
+- Assert against constants (`HOME_TEXT.title`), never retype UI strings in tests.
+- Query by role/label first (`getByRole`, `getByLabelText`), `getByText` second; avoid test IDs unless nothing else works.
+- Cover: what renders, each prop/variant, and user interactions (with `userEvent`).
+- Async Server Components cannot be unit tested with Jest; cover them with E2E tests instead.
+- `npm test` runs once, `npm run test:watch` watches.
 
 ## Checks
-- `npm run lint` enforces these rules: ESLint (`react/jsx-no-literals`, `react/forbid-elements`, Tailwind imports banned) plus `scripts/check-px.mjs` (8px grid). Run it before committing.
+- `npm run lint` enforces these rules: ESLint (`react/jsx-no-literals`, `react/forbid-elements`, Tailwind imports banned) plus `scripts/check-px.mjs` (8px grid) and `scripts/check-component-tests.mjs` (every component has a test in `__tests__`, no tests outside `__tests__`). Run `npm run lint` and `npm test` before committing.
