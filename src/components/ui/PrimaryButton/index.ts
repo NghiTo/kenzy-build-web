@@ -24,12 +24,19 @@ export const PrimaryButton = styled.button`
     background ${({ theme }) => theme.transitions.stateChange},
     transform ${({ theme }) => theme.transitions.stateChange};
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: ${({ theme }) => theme.colors.primaryContainer};
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.98);
+  }
+
+  &:disabled {
+    background: ${({ theme }) => theme.colors.surfaceContainerHigh};
+    color: ${({ theme }) => theme.colors.onSurfaceVariant};
+    box-shadow: none;
+    cursor: not-allowed;
   }
 
   &:focus-visible {

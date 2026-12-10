@@ -29,6 +29,21 @@ describe("PrimaryButton", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("greys out and ignores presses when disabled", async () => {
+    const onClick = jest.fn();
+    renderWithTheme(
+      <PrimaryButton type="button" onClick={onClick} disabled>
+        {LABEL}
+      </PrimaryButton>,
+    );
+    const button = screen.getByRole("button", { name: LABEL });
+
+    await userEvent.click(button);
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(button).toHaveStyle({ background: theme.colors.surfaceContainerHigh });
+  });
+
   it("can render as a link", () => {
     renderWithTheme(
       <PrimaryButton as="a" href={HREF}>

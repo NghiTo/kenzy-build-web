@@ -22,7 +22,7 @@
 - Only exception: border/outline widths of `1px` or `2px`; use `theme.borderWidths.thin` / `thick`.
 - Fully rounded (pill) corners use `theme.radii.pill` (`1000px`).
 - Do not dodge the rule with other units (`rem`, `em`) for fixed sizes.
-- Approved exceptions live in `theme.exceptions`, each marked with a `// px-exception:` comment that `check-px.mjs` skips. Only the project owner can approve one. Current: `statusBadgeFontSize` (12px) for the game status badges ("Ready", "Coming soon").
+- Approved exceptions live in `theme.exceptions`, each marked with a `// px-exception:` comment that `check-px.mjs` skips. Only the project owner can approve one. Current: `badgeFontSize` (12px) for small badges: the game status badges ("Ready", "Coming soon") and the Werewolf deck summary chips ("3 Wolves", "9 Villagers").
 
 ## Typography
 - Only three text sizes exist; never set `font-family`/`font-size`/`font-weight` by hand:
@@ -53,7 +53,7 @@ src/components/<ComponentName>/
   styles.ts       # styled-components ("use client" at the top of the file)
 ```
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
-- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`) before writing new styles; put new reusable pieces there.
+- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`, `IconButton`, `ChoiceChip`) before writing new styles; put new reusable pieces there.
 - Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
 - `cacheComponents` is on, so Next.js keeps a page's state (including form inputs) alive when navigating away and back. Reset sensitive or one-off state (passwords, submitted forms) before navigating; see `node_modules/next/dist/docs/app/guides/preserving-ui-state.md`.

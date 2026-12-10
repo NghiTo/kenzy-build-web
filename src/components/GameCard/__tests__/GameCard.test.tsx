@@ -28,7 +28,7 @@ describe("GameCard", () => {
     renderWithTheme(<GameCard game={readyGame} />);
 
     expect(screen.getByText(GAMES_TEXT.status.ready)).toHaveStyle({
-      fontSize: theme.exceptions.statusBadgeFontSize,
+      fontSize: theme.exceptions.badgeFontSize,
     });
   });
 

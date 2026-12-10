@@ -101,8 +101,8 @@ export const MetaItem = styled.li`
   font-variant-numeric: tabular-nums;
 `;
 
-// Status badge text: the sm type style at the owner-approved exception size (see theme.exceptions).
+// Status badge text: the sm type style at the owner-approved badge size (see theme.exceptions).
 export const StatusLabel = styled.span`
   ${typography.sm}
-  font-size: ${({ theme }) => theme.exceptions.statusBadgeFontSize};
+  font-size: ${({ theme }) => theme.exceptions.badgeFontSize};
 `;

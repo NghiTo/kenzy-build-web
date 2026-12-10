@@ -8,6 +8,8 @@ export const theme = {
     primaryContainer: "#9E2A2B",
     focusRing: "rgba(125, 16, 23, 0.2)",
     error: "#BA1A1A",
+    errorContainer: "#FFDAD6",
+    onErrorContainer: "#93000A",
     surface: "#FAF6F0",
     surfaceContainerLowest: "#FFFFFF",
     surfaceContainerLow: "#F4EFE6",
@@ -55,6 +57,8 @@ export const theme = {
   shadows: {
     sm: "0 0 8px rgba(37, 25, 24, 0.08)",
     md: "0 8px 24px rgba(37, 25, 24, 0.08)",
+    // Casts upward, for panels pinned to the bottom of the screen.
+    dock: "0 -8px 24px rgba(37, 25, 24, 0.08)",
   },
   sizes: {
     // Mobile-only app: every screen is a single phone-width column.
@@ -66,7 +70,7 @@ export const theme = {
   },
   // One-off sizes approved outside the 8px grid and the 3-size type scale.
   exceptions: {
-    statusBadgeFontSize: "12px", // px-exception: owner-approved size for the game status badges
+    badgeFontSize: "12px", // px-exception: owner-approved size for small badges (game status, deck summary)
   },
   transitions: {
     stateChange: "100ms ease-out",
