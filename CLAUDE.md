@@ -53,7 +53,7 @@ src/components/<ComponentName>/
   styles.ts       # styled-components ("use client" at the top of the file)
 ```
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
-- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`, `IconButton`, `ChoiceChip`) before writing new styles; put new reusable pieces there.
+- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`, `IconButton`, `ChoiceChip`, `Badge`, `Field`, `BottomDock`) before writing new styles; put new reusable pieces there. Pages with a `<BottomDock>` render in `<Screen $docked>` so the dock does not cover their last content.
 - Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
 - `cacheComponents` is on, so Next.js keeps a page's state (including form inputs) alive when navigating away and back. Reset sensitive or one-off state (passwords, submitted forms) before navigating; see `node_modules/next/dist/docs/app/guides/preserving-ui-state.md`.

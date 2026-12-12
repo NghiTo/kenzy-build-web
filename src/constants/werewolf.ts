@@ -1,6 +1,14 @@
+import { plural } from "@/lib/plural";
 import type { Faction, FactionFilter, RoleCounts, RoleDefinition, RoleId } from "@/types/werewolf";
 
+// sessionStorage key for the deck passed from setup to the night screen.
+export const WEREWOLF_SETUP_STORAGE_KEY = "werewolf_setup";
+
 export const WEREWOLF_PLAYER_LIMITS = { min: 6, max: 24 } as const;
+
+// Balance rule: at most 1 wolf per this many players (6 players → 1 wolf, 8 → 2, 12 → 3),
+// and every game needs at least 1 wolf.
+export const WEREWOLF_PLAYERS_PER_WOLF = 4;
 
 export const WEREWOLF_PLAYER_PRESETS = [8, 10, 12, 16] as const;
 
@@ -94,7 +102,6 @@ export const WEREWOLF_DEFAULT_SETUP = {
   },
 } as const satisfies { players: number; roles: RoleCounts };
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 export const WEREWOLF_SETUP_TEXT = {
   pageTitle: "Werewolf Setup — Game Vault",
@@ -124,7 +131,10 @@ export const WEREWOLF_SETUP_TEXT = {
     village: (count: number) => plural(count, "Villager", "Villagers"),
     third: (count: number) => `${count} Third Party`,
   } satisfies Record<Faction, (count: number) => string>,
-  confirm: "Confirm role deck",
+  startGame: "Start game",
   needMore: (count: number) => `Add ${plural(count, "more role", "more roles")}`,
   tooMany: (count: number) => `Remove ${plural(count, "role", "roles")}`,
+  wolfLimit: (max: number) => `Max ${plural(max, "wolf", "wolves")}`,
+  tooManyWolves: (count: number) => `Remove ${plural(count, "wolf", "wolves")}`,
+  needWolf: "Add at least 1 wolf",
 } as const;

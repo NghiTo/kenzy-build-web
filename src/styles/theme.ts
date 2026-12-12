@@ -17,12 +17,15 @@ export const theme = {
     surfaceContainerHigh: "#E5DDD0",
     secondaryContainer: "#FFDCBA",
     onSecondaryContainer: "#4D2600",
+    tertiary: "#00464C",
     tertiaryContainer: "#CBF9FF",
     onTertiaryContainer: "#00363B",
     onSurface: "#251918",
     onSurfaceVariant: "#58413F",
     outline: "#8B716F",
     outlineVariant: "#DFD6C7",
+    // Dims the page behind dialogs.
+    scrim: "rgba(37, 25, 24, 0.4)",
   },
   fonts: {
     mono: "var(--font-jetbrains-mono), ui-monospace, monospace",

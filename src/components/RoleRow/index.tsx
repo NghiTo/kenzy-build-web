@@ -9,11 +9,13 @@ import { Controls, Count, Info, Row, Tile } from "./styles";
 type RoleRowProps = {
   role: RoleDefinition;
   count: number;
+  // False when a deck rule (e.g. the wolf limit) blocks adding more of this role.
+  canIncrease?: boolean;
   onChange: (id: RoleId, delta: number) => void;
 };
 
 // One role in the deck, with a stepper for how many cards of it to use.
-export default function RoleRow({ role, count, onChange }: RoleRowProps) {
+export default function RoleRow({ role, count, canIncrease = true, onChange }: RoleRowProps) {
   const nameId = useId();
 
   return (
@@ -41,7 +43,7 @@ export default function RoleRow({ role, count, onChange }: RoleRowProps) {
           type="button"
           $variant="primary"
           aria-label={WEREWOLF_SETUP_TEXT.increaseRole(role.name)}
-          disabled={count >= WEREWOLF_PLAYER_LIMITS.max}
+          disabled={!canIncrease || count >= WEREWOLF_PLAYER_LIMITS.max}
           onClick={() => onChange(role.id, 1)}
         >
           <Icon name="add" />

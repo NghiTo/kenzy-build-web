@@ -1,18 +1,20 @@
 "use client";
 
 import { useLayoutEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import BalanceDock from "@/components/BalanceDock";
 import PlayerCountCard from "@/components/PlayerCountCard";
 import RoleList from "@/components/RoleList";
 import WerewolfSetupHeader from "@/components/WerewolfSetupHeader";
-import { WEREWOLF_DEFAULT_SETUP } from "@/constants";
-import { changeRoleCount, summarizeDeck } from "@/lib/werewolf";
+import { Screen } from "@/components/ui/Screen";
+import { ROUTES, WEREWOLF_DEFAULT_SETUP } from "@/constants";
+import { changeRoleCount, saveGameSetup, summarizeDeck } from "@/lib/werewolf";
 import type { RoleCounts, RoleId } from "@/types/werewolf";
-import { Page } from "./styles";
 
 const defaultRoles = (): RoleCounts => ({ ...WEREWOLF_DEFAULT_SETUP.roles });
 
 export default function WerewolfSetupScreen() {
+  const router = useRouter();
   const [players, setPlayers] = useState<number>(WEREWOLF_DEFAULT_SETUP.players);
   const [counts, setCounts] = useState<RoleCounts>(defaultRoles);
   // Bumped on reset to remount the steps, which clears their own state (faction filter, typed count).
@@ -33,14 +35,20 @@ export default function WerewolfSetupScreen() {
     setCounts((current) => changeRoleCount(current, id, delta));
   };
 
+  // Hand the deck to the night screen. Leaving hides this page, which resets it (see above).
+  const handleStart = () => {
+    saveGameSetup({ players, roles: counts });
+    router.push(ROUTES.werewolfNight);
+  };
+
   return (
     <>
-      <Page key={resetKey}>
+      <Screen key={resetKey} $docked>
         <WerewolfSetupHeader />
         <PlayerCountCard count={players} onChange={setPlayers} />
-        <RoleList counts={counts} onChange={handleRoleChange} />
-      </Page>
-      <BalanceDock players={players} summary={summarizeDeck(counts)} />
+        <RoleList players={players} counts={counts} onChange={handleRoleChange} />
+      </Screen>
+      <BalanceDock players={players} summary={summarizeDeck(counts)} onStart={handleStart} />
     </>
   );
 }

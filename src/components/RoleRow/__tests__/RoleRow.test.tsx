@@ -4,10 +4,10 @@ import RoleRow from "..";
 
 const [werewolf] = WEREWOLF_ROLES;
 
-function renderRow(count: number, onChange = jest.fn()) {
+function renderRow(count: number, onChange = jest.fn(), canIncrease?: boolean) {
   // A row is a list item, so render it inside a list.
   const list = document.body.appendChild(document.createElement("ul"));
-  renderWithTheme(<RoleRow role={werewolf} count={count} onChange={onChange} />, { container: list });
+  renderWithTheme(<RoleRow role={werewolf} count={count} canIncrease={canIncrease} onChange={onChange} />, { container: list });
   return onChange;
 }
 
@@ -44,5 +44,12 @@ describe("RoleRow", () => {
     renderRow(WEREWOLF_PLAYER_LIMITS.max);
 
     expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.increaseRole(werewolf.name) })).toBeDisabled();
+  });
+
+  it("cannot add more when a deck rule blocks it", () => {
+    renderRow(1, jest.fn(), false);
+
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.increaseRole(werewolf.name) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.decreaseRole(werewolf.name) })).toBeEnabled();
   });
 });

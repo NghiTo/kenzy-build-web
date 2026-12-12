@@ -30,13 +30,17 @@ describe("BalanceDock", () => {
     expect(screen.getByText(WEREWOLF_SETUP_TEXT.factionSummary.third(1))).toBeInTheDocument();
   });
 
-  it("confirms a balanced deck", async () => {
-    const onConfirm = jest.fn();
-    renderWithTheme(<BalanceDock players={12} summary={BALANCED} onConfirm={onConfirm} />);
+  it("starts the game once the deck matches the player count", async () => {
+    const onStart = jest.fn();
+    renderWithTheme(<BalanceDock players={12} summary={BALANCED} onStart={onStart} />);
 
-    await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.confirm }));
+    const button = screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.startGame });
+    expect(button).toBeEnabled();
+    expect(button.querySelector('[data-icon="play"]')).toBeInTheDocument();
 
-    expect(onConfirm).toHaveBeenCalledTimes(1);
+    await userEvent.click(button);
+
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
   it("asks for more roles when the deck is short", () => {
@@ -49,5 +53,17 @@ describe("BalanceDock", () => {
     renderWithTheme(<BalanceDock players={11} summary={BALANCED} />);
 
     expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.tooMany(1) })).toBeDisabled();
+  });
+
+  it("blocks a deck with too many wolves for the player count", () => {
+    renderWithTheme(<BalanceDock players={6} summary={{ total: 6, byFaction: { wolf: 6, village: 0, third: 0 } }} />);
+
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.tooManyWolves(5) })).toBeDisabled();
+  });
+
+  it("blocks a deck without wolves", () => {
+    renderWithTheme(<BalanceDock players={6} summary={{ total: 6, byFaction: { wolf: 0, village: 6, third: 0 } }} />);
+
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.needWolf })).toBeDisabled();
   });
 });
