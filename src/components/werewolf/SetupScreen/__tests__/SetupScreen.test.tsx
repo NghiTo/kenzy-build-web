@@ -108,12 +108,17 @@ describe("SetupScreen", () => {
 
     expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.increaseRole(werewolf.name) })).toBeDisabled();
 
-    // Fewer players lowers the limit: 6 players allow only 1 wolf.
-    await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.decreasePlayers }));
-    await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.decreasePlayers }));
+    // More players raises the limit: 8 players allow 2 wolves.
+    await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.playerCount(8) }));
+    expect(screen.getByText(WEREWOLF_SETUP_TEXT.wolfLimit(2))).toBeInTheDocument();
+    await addWolf();
+    await addVillager();
+
+    // Back to 6 players: the limit drops to 1, so the second wolf must go.
+    await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.playerCount(6) }));
     await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.decreaseRole(villager.name) }));
     await userEvent.click(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.decreaseRole(villager.name) }));
     expect(screen.getByText(WEREWOLF_SETUP_TEXT.wolfLimit(1))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.tooManyWolves(wolves - 1) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.tooManyWolves(1) })).toBeDisabled();
   });
 });

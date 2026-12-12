@@ -10,22 +10,27 @@ import { Label, Slot, SlotHead, SlotTitle } from "./styles";
 type NameSlotProps = {
   faction: NightFaction;
   index: number;
+  // Number shown in the label; defaults to index + 1.
+  number?: number;
+  // A Witch slot: Witch label, icon and placeholder, still on the villager side.
+  witch?: boolean;
   value: string;
   onChange: (index: number, value: string) => void;
 };
 
 // One player card on the night screen: which role it is, and who plays it.
-export default function NameSlot({ faction, index, value, onChange }: NameSlotProps) {
+export default function NameSlot({ faction, index, number = index + 1, witch = false, value, onChange }: NameSlotProps) {
   const inputId = useId();
   const text = WEREWOLF_NIGHT_TEXT.factions[faction];
+  const slotText = witch ? WEREWOLF_NIGHT_TEXT.witch : text;
   const colors = FACTION_COLORS[faction];
 
   return (
     <Slot>
       <SlotHead>
         <SlotTitle>
-          <FactionTile faction={faction} />
-          <Label htmlFor={inputId}>{text.slot(index + 1)}</Label>
+          <FactionTile faction={faction} witch={witch} />
+          <Label htmlFor={inputId}>{slotText.slot(number)}</Label>
         </SlotTitle>
         <Badge $background={colors.background} $color={colors.color}>
           {text.badge}
@@ -35,7 +40,7 @@ export default function NameSlot({ faction, index, value, onChange }: NameSlotPr
         id={inputId}
         type="text"
         autoComplete="off"
-        placeholder={text.placeholder}
+        placeholder={slotText.placeholder}
         value={value}
         onChange={(event) => onChange(index, event.target.value)}
         // suppressHydrationWarning: browsers (e.g. Chrome on iOS) tag inputs with their own attributes.

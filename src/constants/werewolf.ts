@@ -13,7 +13,7 @@ export const WEREWOLF_PLAYER_LIMITS = { min: 6, max: 24 } as const;
 // and every game needs at least 1 wolf.
 export const WEREWOLF_PLAYERS_PER_WOLF = 4;
 
-export const WEREWOLF_PLAYER_PRESETS = [8, 10, 12, 16] as const;
+export const WEREWOLF_PLAYER_PRESETS = [6, 8, 10, 12] as const;
 
 // Every designed role. Only the ones in WEREWOLF_ENABLED_ROLE_IDS are offered in setup.
 const WEREWOLF_ROLE_CATALOG = [
@@ -51,6 +51,7 @@ const WEREWOLF_ROLE_CATALOG = [
     icon: "potion",
     name: "Witch",
     description: "1 heal potion, 1 poison potion",
+    max: 1,
   },
   {
     id: "hunter",
@@ -76,7 +77,7 @@ const WEREWOLF_ROLE_CATALOG = [
 ] as const satisfies readonly RoleDefinition[];
 
 // For now setup only offers the basic roles. Add ids here to bring the others back.
-export const WEREWOLF_ENABLED_ROLE_IDS: readonly RoleId[] = ["werewolf", "villager"];
+export const WEREWOLF_ENABLED_ROLE_IDS: readonly RoleId[] = ["werewolf", "witch", "villager"];
 
 export const WEREWOLF_ROLES: readonly RoleDefinition[] = WEREWOLF_ROLE_CATALOG.filter((role) =>
   WEREWOLF_ENABLED_ROLE_IDS.includes(role.id),
@@ -90,9 +91,9 @@ export const WEREWOLF_FACTION_FILTERS: readonly FactionFilter[] = [
   ...FACTIONS.filter((faction) => WEREWOLF_ROLES.some((role) => role.faction === faction)),
 ];
 
-// A new game starts with 8 players and an empty deck: the moderator picks every role.
+// A new game starts with 6 players and an empty deck: the moderator picks every role.
 export const WEREWOLF_DEFAULT_SETUP = {
-  players: 8,
+  players: 6,
   roles: {
     werewolf: 0,
     cursedWolf: 0,

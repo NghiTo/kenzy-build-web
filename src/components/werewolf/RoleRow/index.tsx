@@ -3,6 +3,7 @@ import Icon from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { Text } from "@/components/ui/Text";
 import { WEREWOLF_PLAYER_LIMITS, WEREWOLF_SETUP_TEXT } from "@/constants";
+import { roleColors } from "@/styles/factions";
 import type { RoleDefinition, RoleId } from "@/types/werewolf";
 import { Controls, Count, Info, Row, Tile } from "./styles";
 
@@ -17,10 +18,11 @@ type RoleRowProps = {
 // One role in the deck, with a stepper for how many cards of it to use.
 export default function RoleRow({ role, count, canIncrease = true, onChange }: RoleRowProps) {
   const nameId = useId();
+  const colors = roleColors(role);
 
   return (
     <Row aria-labelledby={nameId}>
-      <Tile $faction={role.faction}>
+      <Tile $background={colors.background} $color={colors.color}>
         <Icon name={role.icon} />
       </Tile>
       <Info>

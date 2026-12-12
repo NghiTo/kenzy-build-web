@@ -8,4 +8,10 @@ describe("FactionTile", () => {
 
     expect(container.querySelector(`[data-icon="${WEREWOLF_NIGHT_TEXT.factions[faction].icon}"]`)).toBeInTheDocument();
   });
+
+  it("shows the Witch icon for a Witch", () => {
+    const { container } = renderWithTheme(<FactionTile faction="village" witch />);
+
+    expect(container.querySelector(`[data-icon="${WEREWOLF_NIGHT_TEXT.witch.icon}"]`)).toBeInTheDocument();
+  });
 });

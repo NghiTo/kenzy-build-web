@@ -41,6 +41,12 @@ export const WEREWOLF_NIGHT_TEXT = {
       toggle: "Show or hide the villager names",
     },
   } satisfies Record<NightFaction, NightFactionText>,
+  // The Witch is named among the villagers, ahead of the plain villager slots.
+  witch: {
+    icon: "potion",
+    slot: (number: number) => `Witch #${number}`,
+    placeholder: "Enter witch player name",
+  } satisfies Pick<NightFactionText, "icon" | "slot" | "placeholder">,
   target: {
     heading: "Wolf Kill Target",
     title: "Choose tonight’s victim",
@@ -49,6 +55,8 @@ export const WEREWOLF_NIGHT_TEXT = {
     placeholder: "-- Select a Villager to eliminate --",
     unnamedOption: (number: number) => `Villager #${number} (unnamed)`,
     namedOption: (number: number, name: string) => `${name} (Villager #${number})`,
+    unnamedWitchOption: (number: number) => `Witch #${number} (unnamed)`,
+    namedWitchOption: (number: number, name: string) => `${name} (Witch #${number})`,
   },
   progress: (filled: number, total: number) => `Recorded ${filled} / ${total} players`,
   status: {

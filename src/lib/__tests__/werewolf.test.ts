@@ -12,6 +12,7 @@ import {
   loadGameSetup,
   loadGameState,
   namedTarget,
+  villageSlot,
   nightProgress,
   parsePlayerCount,
   saveGameSetup,
@@ -115,6 +116,15 @@ describe("namedTarget", () => {
   });
 });
 
+describe("villageSlot", () => {
+  it("numbers Witch slots first, then villagers from 1", () => {
+    expect(villageSlot(0, 1)).toEqual({ witch: true, number: 1 });
+    expect(villageSlot(1, 1)).toEqual({ witch: false, number: 1 });
+    expect(villageSlot(3, 1)).toEqual({ witch: false, number: 3 });
+    expect(villageSlot(0, 0)).toEqual({ witch: false, number: 1 });
+  });
+});
+
 describe("nightProgress", () => {
   it("counts the missing names first", () => {
     expect(nightProgress(["Wolf", ""], ["Anna", " "], 0)).toEqual({
@@ -179,8 +189,9 @@ describe("factionLimit", () => {
 });
 
 describe("canAddRole", () => {
-  const wolf = WEREWOLF_ROLES.find((role) => role.faction === "wolf")!;
-  const villager = WEREWOLF_ROLES.find((role) => role.faction === "village")!;
+  const wolf = WEREWOLF_ROLES.find((role) => role.id === "werewolf")!;
+  const villager = WEREWOLF_ROLES.find((role) => role.id === "villager")!;
+  const witch = WEREWOLF_ROLES.find((role) => role.id === "witch")!;
   const deck = (wolves: number, villagers: number) => ({
     ...WEREWOLF_DEFAULT_SETUP.roles,
     [wolf.id]: wolves,
@@ -196,6 +207,11 @@ describe("canAddRole", () => {
     expect(canAddRole(6, deck(1, 0), wolf)).toBe(false);
     expect(canAddRole(6, deck(0, 5), villager)).toBe(false);
     expect(canAddRole(6, deck(0, 5), wolf)).toBe(true);
+  });
+
+  it("stops a role at its own limit (one Witch)", () => {
+    expect(canAddRole(8, deck(1, 2), witch)).toBe(true);
+    expect(canAddRole(8, { ...deck(1, 2), witch: 1 }, witch)).toBe(false);
   });
 
   it("stops every role once the deck is full", () => {

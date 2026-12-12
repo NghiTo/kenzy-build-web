@@ -63,8 +63,8 @@ describe("RoleList", () => {
   });
 
   it("shows the wolf limit and stops adding wolves once it is reached", () => {
-    const wolf = WEREWOLF_ROLES.find((role) => role.faction === "wolf")!;
-    const villager = WEREWOLF_ROLES.find((role) => role.faction === "village")!;
+    const wolf = WEREWOLF_ROLES.find((role) => role.id === "werewolf")!;
+    const villager = WEREWOLF_ROLES.find((role) => role.id === "villager")!;
     const limit = maxWolves(PLAYERS);
     renderWithTheme(<RoleList players={PLAYERS} counts={{ ...COUNTS, [wolf.id]: limit }} onChange={jest.fn()} />);
 
@@ -74,8 +74,8 @@ describe("RoleList", () => {
   });
 
   it("stops adding villagers one short of the player count, keeping a seat for a wolf", () => {
-    const wolf = WEREWOLF_ROLES.find((role) => role.faction === "wolf")!;
-    const villager = WEREWOLF_ROLES.find((role) => role.faction === "village")!;
+    const wolf = WEREWOLF_ROLES.find((role) => role.id === "werewolf")!;
+    const villager = WEREWOLF_ROLES.find((role) => role.id === "villager")!;
     renderWithTheme(
       <RoleList players={PLAYERS} counts={{ ...COUNTS, [villager.id]: PLAYERS - 1 }} onChange={jest.fn()} />,
     );
@@ -84,9 +84,18 @@ describe("RoleList", () => {
     expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.increaseRole(wolf.name) })).toBeEnabled();
   });
 
+  it("allows a single Witch", () => {
+    const witch = WEREWOLF_ROLES.find((role) => role.id === "witch")!;
+    renderWithTheme(<RoleList players={PLAYERS} counts={{ ...COUNTS, [witch.id]: 1 }} onChange={jest.fn()} />);
+
+    expect(screen.getByRole("listitem", { name: witch.name })).toHaveTextContent(witch.description);
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.increaseRole(witch.name) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: WEREWOLF_SETUP_TEXT.decreaseRole(witch.name) })).toBeEnabled();
+  });
+
   it("stops adding any role once the deck is full", () => {
-    const wolf = WEREWOLF_ROLES.find((role) => role.faction === "wolf")!;
-    const villager = WEREWOLF_ROLES.find((role) => role.faction === "village")!;
+    const wolf = WEREWOLF_ROLES.find((role) => role.id === "werewolf")!;
+    const villager = WEREWOLF_ROLES.find((role) => role.id === "villager")!;
     renderWithTheme(
       <RoleList
         players={PLAYERS}

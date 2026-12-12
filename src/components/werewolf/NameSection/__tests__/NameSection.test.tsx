@@ -39,4 +39,18 @@ describe("NameSection", () => {
 
     expect(onChange).toHaveBeenCalledWith(1, WEREWOLF_NIGHT_TEXT.factions.wolf.badge[0]);
   });
+
+  it("puts the Witch slots first and numbers villagers after them", async () => {
+    const onChange = jest.fn();
+    renderWithTheme(<NameSection faction="village" names={NAMES} witches={1} onChange={onChange} />);
+
+    const fields = screen.getAllByRole("textbox");
+    expect(fields[0]).toHaveAccessibleName(WEREWOLF_NIGHT_TEXT.witch.slot(1));
+    expect(fields[1]).toHaveAccessibleName(text.slot(1));
+    expect(fields[2]).toHaveAccessibleName(text.slot(2));
+    expect(screen.getByText(text.count(NAMES.length))).toBeInTheDocument();
+
+    await userEvent.type(fields[1], text.badge[0]);
+    expect(onChange).toHaveBeenCalledWith(1, text.badge[0]);
+  });
 });

@@ -14,7 +14,7 @@ import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { ROUTES, WEREWOLF_NIGHT_TEXT } from "@/constants";
-import { namedTarget, nightProgress, saveGameState, startDayOne, summarizeDeck } from "@/lib/werewolf";
+import { namedTarget, nightProgress, saveGameState, startDayOne, summarizeDeck, villageSlot } from "@/lib/werewolf";
 import type { GameSetup, NightProgress } from "@/types/werewolf";
 
 type FirstNightProps = {
@@ -32,6 +32,17 @@ function statusBadge({ status, missing }: NightProgress) {
   return WEREWOLF_NIGHT_TEXT.status.missingTarget;
 }
 
+// Wolf target choices: every village slot, selectable once it has a name.
+function targetOption(name: string, index: number, witches: number) {
+  const { witch, number } = villageSlot(index, witches);
+  const text = WEREWOLF_NIGHT_TEXT.target;
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return { value: index, label: witch ? text.unnamedWitchOption(number) : text.unnamedOption(number), disabled: true };
+  }
+  return { value: index, label: witch ? text.namedWitchOption(number, trimmed) : text.namedOption(number, trimmed) };
+}
+
 function finishLabel({ status, missing }: NightProgress) {
   if (status === "ready") return WEREWOLF_NIGHT_TEXT.finish(1);
   if (status === "missingNames") return WEREWOLF_NIGHT_TEXT.needNames(missing);
@@ -42,6 +53,7 @@ function finishLabel({ status, missing }: NightProgress) {
 export default function FirstNight({ setup }: FirstNightProps) {
   const router = useRouter();
   const { byFaction } = summarizeDeck(setup.roles);
+  const witches = setup.roles.witch;
   const [wolfNames, setWolfNames] = useState(() => emptyNames(byFaction.wolf));
   const [villagerNames, setVillagerNames] = useState(() => emptyNames(byFaction.village));
   const [target, setTarget] = useState<number | null>(null);
@@ -73,15 +85,11 @@ export default function FirstNight({ setup }: FirstNightProps) {
         <NameSection
           faction="village"
           names={villagerNames}
+          witches={witches}
           onChange={(index, value) => setVillagerNames((names) => replaceAt(names, index, value))}
         />
         <KillTargetCard
-          options={villagerNames.map((name, index) => {
-            const trimmed = name.trim();
-            return trimmed
-              ? { value: index, label: WEREWOLF_NIGHT_TEXT.target.namedOption(index + 1, trimmed) }
-              : { value: index, label: WEREWOLF_NIGHT_TEXT.target.unnamedOption(index + 1), disabled: true };
-          })}
+          options={villagerNames.map((name, index) => targetOption(name, index, witches))}
           hint={WEREWOLF_NIGHT_TEXT.target.hint}
           target={victim}
           onChange={setTarget}

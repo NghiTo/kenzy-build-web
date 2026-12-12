@@ -12,6 +12,8 @@ export type RoleDefinition = {
   icon: IconName;
   name: string;
   description: string;
+  // Most cards of this role in one deck (e.g. a single Witch). No limit when left out.
+  max?: number;
 };
 
 // How many cards of each role are in the deck.

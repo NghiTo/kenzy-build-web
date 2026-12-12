@@ -30,4 +30,16 @@ describe("NameSlot", () => {
 
     expect(onChange).toHaveBeenCalledWith(1, NAME);
   });
+
+  it("renders a Witch slot with its own label, icon and placeholder on the villager side", () => {
+    const list = document.body.appendChild(document.createElement("ul"));
+    renderWithTheme(<NameSlot faction="village" index={0} number={1} witch value="" onChange={jest.fn()} />, {
+      container: list,
+    });
+
+    const input = screen.getByRole("textbox", { name: WEREWOLF_NIGHT_TEXT.witch.slot(1) });
+    expect(input).toHaveAttribute("placeholder", WEREWOLF_NIGHT_TEXT.witch.placeholder);
+    expect(screen.getByText(WEREWOLF_NIGHT_TEXT.factions.village.badge)).toBeInTheDocument();
+    expect(screen.getByRole("listitem").querySelector(`[data-icon="${WEREWOLF_NIGHT_TEXT.witch.icon}"]`)).toBeInTheDocument();
+  });
 });

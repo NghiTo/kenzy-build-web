@@ -62,11 +62,15 @@ export function factionLimit(players: number, faction: Faction): number {
   return faction === "wolf" ? maxWolves(players) : players - 1;
 }
 
-// Whether one more card of this role still fits: the deck is not full yet
-// and the role's faction is below its limit.
+// Whether one more card of this role still fits: the deck is not full yet,
+// the role's faction is below its limit, and so is the role itself (e.g. one Witch).
 export function canAddRole(players: number, counts: RoleCounts, role: RoleDefinition): boolean {
   const { total, byFaction } = summarizeDeck(counts);
-  return total < players && byFaction[role.faction] < factionLimit(players, role.faction);
+  return (
+    total < players &&
+    byFaction[role.faction] < factionLimit(players, role.faction) &&
+    counts[role.id] < (role.max ?? Infinity)
+  );
 }
 
 // Whether the deck can start: it must match the player count and keep the wolves in balance.
@@ -114,6 +118,11 @@ function isGameSetup(value: unknown): value is GameSetup {
 }
 
 const isNamed = (name: string | undefined) => Boolean(name?.trim());
+
+// Witches take the first village slots; each kind is numbered from 1 (Witch #1, Villager #1, ...).
+export function villageSlot(index: number, witches: number): { witch: boolean; number: number } {
+  return index < witches ? { witch: true, number: index + 1 } : { witch: false, number: index - witches + 1 };
+}
 
 // The wolves' target only counts while that villager still has a name.
 export function namedTarget(villagerNames: readonly string[], target: number | null): number | null {

@@ -83,4 +83,22 @@ describe("FirstNight", () => {
     await userEvent.click(screen.getByRole("button", { name: WEREWOLF_GAME_TEXT.exitDialog.confirm }));
     expect(push).toHaveBeenCalledWith(ROUTES.werewolfSetup);
   });
+
+  it("names the Witch among the villagers and lets the wolves target her", async () => {
+    const setup = { players: 3, roles: { ...WEREWOLF_DEFAULT_SETUP.roles, werewolf: 1, witch: 1, villager: 1 } };
+    renderWithTheme(<FirstNight setup={setup} />);
+    const targetSelect = screen.getByRole("combobox", { name: WEREWOLF_NIGHT_TEXT.target.title });
+
+    expect(screen.getByRole("option", { name: WEREWOLF_NIGHT_TEXT.target.unnamedWitchOption(1) })).toBeDisabled();
+
+    await userEvent.type(nameField(wolf.slot(1)), NAMES[0]);
+    await userEvent.type(nameField(WEREWOLF_NIGHT_TEXT.witch.slot(1)), NAMES[1]);
+    await userEvent.type(nameField(village.slot(1)), NAMES[2]);
+    expect(screen.getByRole("status")).toHaveTextContent(WEREWOLF_NIGHT_TEXT.progress(3, 3));
+
+    await userEvent.selectOptions(targetSelect, WEREWOLF_NIGHT_TEXT.target.namedWitchOption(1, NAMES[1]));
+    await userEvent.click(finishButton(WEREWOLF_NIGHT_TEXT.finish(1)));
+
+    expect(loadGameState()).toEqual(startDayOne([NAMES[0]], [NAMES[1], NAMES[2]], 0));
+  });
 });
