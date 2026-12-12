@@ -1,10 +1,26 @@
 import {
+  WEREWOLF_GAME_STORAGE_KEY,
   WEREWOLF_PLAYER_LIMITS,
   WEREWOLF_PLAYERS_PER_WOLF,
   WEREWOLF_ROLES,
   WEREWOLF_SETUP_STORAGE_KEY,
 } from "@/constants";
-import type { DeckCheck, DeckSummary, Faction, RoleDefinition, GameSetup, NightProgress, NightStatus, RoleCounts, RoleId } from "@/types/werewolf";
+import type {
+  DeckCheck,
+  DeckSummary,
+  Elimination,
+  EliminationRecord,
+  Faction,
+  GamePlayer,
+  GameWinner,
+  GameSetup,
+  GameState,
+  NightProgress,
+  NightStatus,
+  RoleCounts,
+  RoleDefinition,
+  RoleId,
+} from "@/types/werewolf";
 
 // Keeps a player count inside the supported range.
 export function clampPlayerCount(value: number): number {
@@ -117,4 +133,149 @@ export function nightProgress(
   if (missing > 0) status = "missingNames";
   else if (namedTarget(villagerNames, target) === null) status = "missingTarget";
   return { filled, total: names.length, missing, status };
+}
+
+// Ends the first night: every named player joins the game and the wolves' target is eliminated.
+export function startDayOne(wolfNames: readonly string[], villagerNames: readonly string[], target: number): GameState {
+  const wolves = wolfNames.map((name): GamePlayer => ({ name: name.trim(), faction: "wolf", alive: true }));
+  const villagers = villagerNames.map(
+    (name, index): GamePlayer => ({ name: name.trim(), faction: "village", alive: index !== target }),
+  );
+  return {
+    day: 1,
+    phase: "day",
+    players: [...wolves, ...villagers],
+    eliminations: [{ player: wolves.length + target, cause: "wolves", day: 1 }],
+  };
+}
+
+// Hands the game in progress to the next screen (kept for this browser tab session).
+export function saveGameState(game: GameState) {
+  try {
+    sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(game));
+  } catch {
+    // Storage can be unavailable (e.g. private mode); the day screen then sends the host back to setup.
+  }
+}
+
+// Reads the game saved by the previous screen, or null if there is none (or it is malformed).
+export function loadGameState(): GameState | null {
+  try {
+    const raw = sessionStorage.getItem(WEREWOLF_GAME_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return isGameState(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function isGamePlayer(value: unknown): value is GamePlayer {
+  if (typeof value !== "object" || value === null) return false;
+  const { name, faction, alive } = value as Partial<GamePlayer>;
+  return typeof name === "string" && (faction === "wolf" || faction === "village") && typeof alive === "boolean";
+}
+
+function isElimination(value: unknown, playerCount: number): value is Elimination {
+  if (typeof value !== "object" || value === null) return false;
+  const { player, cause, day } = value as Partial<Elimination>;
+  return (
+    typeof player === "number" &&
+    Number.isInteger(player) &&
+    player >= 0 &&
+    player < playerCount &&
+    (cause === "wolves" || cause === "vote") &&
+    Number.isInteger(day)
+  );
+}
+
+function isGameState(value: unknown): value is GameState {
+  if (typeof value !== "object" || value === null) return false;
+  const { day, phase, players, eliminations } = value as Partial<GameState>;
+  return (
+    Number.isInteger(day) &&
+    (phase === "night" || phase === "day") &&
+    Array.isArray(players) &&
+    players.every(isGamePlayer) &&
+    Array.isArray(eliminations) &&
+    eliminations.every((entry) => isElimination(entry, players.length))
+  );
+}
+
+// Who is still in the game, in roster order (wolves first).
+export function survivors(game: GameState): GamePlayer[] {
+  return game.players.filter((player) => player.alive);
+}
+
+// Indexes of the players still in the game, for pickers that need to point back at one.
+export function survivorIndexes(game: GameState): number[] {
+  return game.players.flatMap((player, index) => (player.alive ? [index] : []));
+}
+
+// Everyone eliminated in the current cycle (last night, then today's vote).
+export function todaysEliminations(game: GameState): EliminationRecord[] {
+  return game.eliminations
+    .filter((entry) => entry.day === game.day)
+    .map(({ player, cause, day }) => ({ player: game.players[player], cause, day }));
+}
+
+// The village may hang one player per day.
+export function hasVoted(game: GameState): boolean {
+  return game.eliminations.some((entry) => entry.day === game.day && entry.cause === "vote");
+}
+
+// Hangs the player the village voted for. Ignores players already out, and a second vote on the same day.
+export function voteOut(game: GameState, player: number): GameState {
+  if (hasVoted(game) || !game.players[player]?.alive) return game;
+  return {
+    ...game,
+    players: game.players.map((entry, index) => (index === player ? { ...entry, alive: false } : entry)),
+    eliminations: [...game.eliminations, { player, cause: "vote", day: game.day }],
+  };
+}
+
+// Who has won, or null while the game goes on. The village wins once every wolf is out;
+// the wolves win once they are at least as many as the villagers still alive.
+export function winner(game: GameState): GameWinner | null {
+  const alive = survivors(game);
+  const wolves = alive.filter((player) => player.faction === "wolf").length;
+  if (wolves === 0) return "village";
+  if (wolves >= alive.length - wolves) return "wolf";
+  return null;
+}
+
+// Forgets the deck and the game in progress, so the next game starts from a blank setup.
+export function clearGame() {
+  try {
+    sessionStorage.removeItem(WEREWOLF_SETUP_STORAGE_KEY);
+    sessionStorage.removeItem(WEREWOLF_GAME_STORAGE_KEY);
+  } catch {
+    // Storage can be unavailable (e.g. private mode); there is then nothing to clear.
+  }
+}
+
+// Indexes of the villagers still alive: who the wolves can pick at night.
+export function villagerTargets(game: GameState): number[] {
+  return survivorIndexes(game).filter((index) => game.players[index].faction === "village");
+}
+
+// After today's vote, if nobody has won yet, the next night begins.
+export function canStartNextNight(game: GameState): boolean {
+  return game.phase === "day" && hasVoted(game) && winner(game) === null;
+}
+
+export function startNextNight(game: GameState): GameState {
+  return canStartNextNight(game) ? { ...game, day: game.day + 1, phase: "night" } : game;
+}
+
+// Ends a night: the villager the wolves picked is eliminated and the day begins.
+// Ignores anyone who is not a living villager.
+export function wolvesKill(game: GameState, player: number): GameState {
+  if (game.phase !== "night" || !villagerTargets(game).includes(player)) return game;
+  return {
+    ...game,
+    phase: "day",
+    players: game.players.map((entry, index) => (index === player ? { ...entry, alive: false } : entry)),
+    eliminations: [...game.eliminations, { player, cause: "wolves", day: game.day }],
+  };
 }

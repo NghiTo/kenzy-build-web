@@ -46,14 +46,18 @@
 
 ## Component structure
 ```
-src/components/<ComponentName>/
+src/components/[<game>/]<ComponentName>/
   index.tsx       # JSX only, using styled-components + text from constants
   __tests__/
     <ComponentName>.test.tsx  # Unit test (required)
   styles.ts       # styled-components ("use client" at the top of the file)
 ```
+- Where a component goes:
+  - `src/components/<game>/` (e.g. `werewolf/`) for anything only one game uses. Inside a game folder, drop the game prefix from names (`werewolf/SetupScreen`, not `werewolf/WerewolfSetupScreen`).
+  - `src/components/ui/` for generic building blocks with no game or page knowledge.
+  - `src/components/` top level for app-wide pieces (login, game menu, `VaultGuard`, `PageHeader`, `LanguageToggle`).
 - Files that define styled-components must start with `"use client"` (styled-components runs on the client only).
-- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`, `IconButton`, `ChoiceChip`, `Badge`, `Field`, `BottomDock`) before writing new styles; put new reusable pieces there. Pages with a `<BottomDock>` render in `<Screen $docked>` so the dock does not cover their last content.
+- Reuse the shared building blocks in `src/components/ui/` (`Text`, `Icon`, `Screen`, `PrimaryButton`, `IconButton`, `ChoiceChip`, `Badge`, `Field`, `BottomDock`, `CollapsibleSection`, `Modal`, `ConfirmDialog`, `StepHeading`) before writing new styles; put new reusable pieces there. Pages with a `<BottomDock>` render in `<Screen $docked>` so the dock does not cover their last content.
 - Shared types live in `src/types/`; pure logic in `src/lib/` with tests in `src/lib/__tests__/`.
 - Grid columns use `minmax(0, 1fr)`, not `1fr`, so wide content (inputs, long words) cannot push the layout off-screen.
 - `cacheComponents` is on, so Next.js keeps a page's state (including form inputs) alive when navigating away and back. Reset sensitive or one-off state (passwords, submitted forms) before navigating; see `node_modules/next/dist/docs/app/guides/preserving-ui-state.md`.

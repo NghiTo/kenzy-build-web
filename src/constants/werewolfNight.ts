@@ -16,7 +16,9 @@ export const WEREWOLF_NIGHT_TEXT = {
   pageTitle: "First Night — Werewolf",
   eyebrow: "Werewolf · Night 1",
   heading: "First Night",
-  exitLabel: "Exit this game",
+  // Nights after the first: no names to assign, only the wolves' pick.
+  laterEyebrow: (night: number) => `Werewolf · Night ${night}`,
+  laterHeading: (night: number) => `Night ${night}`,
   phaseLabel: "Wolves Turn",
   summary: (players: number, wolves: number, villagers: number) => `${players} players · ${wolves}W · ${villagers}V`,
   factions: {
@@ -43,6 +45,7 @@ export const WEREWOLF_NIGHT_TEXT = {
     heading: "Wolf Kill Target",
     title: "Choose tonight’s victim",
     hint: "Select a Villager from the list above targeted by the wolves.",
+    laterHint: "Select the surviving Villager targeted by the wolves.",
     placeholder: "-- Select a Villager to eliminate --",
     unnamedOption: (number: number) => `Villager #${number} (unnamed)`,
     namedOption: (number: number, name: string) => `${name} (Villager #${number})`,
@@ -53,13 +56,7 @@ export const WEREWOLF_NIGHT_TEXT = {
     missing: (count: number) => `${count} missing`,
     missingTarget: "Pick a target",
   },
-  finish: "Finish Wolves · Start Day 1",
+  finish: (day: number) => `Finish Wolves · Start Day ${day}`,
   needNames: (count: number) => `Enter ${plural(count, "more player name", "more player names")}`,
   needTarget: "Select a Villager target",
-  exitDialog: {
-    title: "Exit this game?",
-    body: "Your current game progress will not be saved. Are you sure you want to exit and return to setup?",
-    cancel: "Stay",
-    confirm: "Exit game",
-  },
 } as const;

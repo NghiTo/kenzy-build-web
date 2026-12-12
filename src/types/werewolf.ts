@@ -47,3 +47,43 @@ export type DeckSummary = {
   total: number;
   byFaction: Record<Faction, number>;
 };
+
+export type GamePlayer = {
+  name: string;
+  faction: NightFaction;
+  alive: boolean;
+};
+
+// The side that has won the game.
+export type GameWinner = NightFaction;
+
+// How a player left the game: killed by the wolves at night, or hanged by the village vote.
+export type EliminationCause = "wolves" | "vote";
+
+export type Elimination = {
+  // Index into GameState.players.
+  player: number;
+  cause: EliminationCause;
+  // Night N comes before Day N, so both count as cycle N.
+  day: number;
+};
+
+// Which half of the cycle the game is in. Night N comes before Day N.
+export type GamePhase = "night" | "day";
+
+// The game in progress, handed between the night and day screens.
+export type GameState = {
+  day: number;
+  phase: GamePhase;
+  // Wolves first, then villagers, in the order they were named.
+  players: GamePlayer[];
+  // In the order they happened.
+  eliminations: Elimination[];
+};
+
+// An elimination with the player it is about.
+export type EliminationRecord = {
+  player: GamePlayer;
+  cause: EliminationCause;
+  day: number;
+};

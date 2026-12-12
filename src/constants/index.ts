@@ -5,4 +5,6 @@ export * from "./metadata";
 export * from "./routes";
 export * from "./vault";
 export * from "./werewolf";
+export * from "./werewolfDay";
+export * from "./werewolfGame";
 export * from "./werewolfNight";

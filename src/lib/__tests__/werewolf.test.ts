@@ -1,18 +1,32 @@
 import { WEREWOLF_DEFAULT_SETUP, WEREWOLF_PLAYER_LIMITS, WEREWOLF_ROLES } from "@/constants";
-import { WEREWOLF_SETUP_STORAGE_KEY } from "@/constants";
+import { WEREWOLF_GAME_STORAGE_KEY, WEREWOLF_SETUP_STORAGE_KEY } from "@/constants";
 import {
+  canStartNextNight,
   changeRoleCount,
+  clearGame,
   canAddRole,
   checkDeck,
   factionLimit,
   maxWolves,
   clampPlayerCount,
   loadGameSetup,
+  loadGameState,
   namedTarget,
   nightProgress,
   parsePlayerCount,
   saveGameSetup,
+  saveGameState,
+  startDayOne,
+  startNextNight,
+  villagerTargets,
+  wolvesKill,
   summarizeDeck,
+  survivorIndexes,
+  survivors,
+  hasVoted,
+  todaysEliminations,
+  voteOut,
+  winner,
 } from "../werewolf";
 
 const DECK = { ...WEREWOLF_DEFAULT_SETUP.roles, werewolf: 3, villager: 9 };
@@ -187,5 +201,158 @@ describe("canAddRole", () => {
   it("stops every role once the deck is full", () => {
     expect(canAddRole(6, deck(1, 5), villager)).toBe(false);
     expect(canAddRole(8, deck(1, 7), wolf)).toBe(false);
+  });
+});
+
+describe("startDayOne", () => {
+  const game = startDayOne(["Anna"], [" Ben ", "Chi"], 1);
+
+  it("puts the wolves first, trims names and eliminates the target", () => {
+    expect(game).toEqual({
+      day: 1,
+      phase: "day",
+      players: [
+        { name: "Anna", faction: "wolf", alive: true },
+        { name: "Ben", faction: "village", alive: true },
+        { name: "Chi", faction: "village", alive: false },
+      ],
+      eliminations: [{ player: 2, cause: "wolves", day: 1 }],
+    });
+  });
+
+  it("lists the survivors and last night's victims", () => {
+    expect(survivors(game).map((player) => player.name)).toEqual(["Anna", "Ben"]);
+    expect(survivorIndexes(game)).toEqual([0, 1]);
+    expect(todaysEliminations(game)).toEqual([
+      { player: { name: "Chi", faction: "village", alive: false }, cause: "wolves", day: 1 },
+    ]);
+  });
+});
+
+describe("saveGameState / loadGameState", () => {
+  afterEach(() => sessionStorage.clear());
+
+  it("round-trips the game through sessionStorage", () => {
+    const game = startDayOne(["Anna"], ["Ben"], 0);
+    saveGameState(game);
+
+    expect(loadGameState()).toEqual(game);
+  });
+
+  it("returns null when nothing or something malformed is stored", () => {
+    expect(loadGameState()).toBeNull();
+
+    sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, "not json");
+    expect(loadGameState()).toBeNull();
+
+    const badFaction = { day: 1, phase: "day", players: [{ name: "Anna", faction: "seer", alive: true }], eliminations: [] };
+    sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(badFaction));
+    expect(loadGameState()).toBeNull();
+
+    const badVictim = {
+      day: 1,
+      phase: "day",
+      players: [{ name: "Anna", faction: "wolf", alive: true }],
+      eliminations: [{ player: 3, cause: "wolves", day: 1 }],
+    };
+    sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(badVictim));
+    expect(loadGameState()).toBeNull();
+
+    const noPhase = { day: 1, players: [{ name: "Anna", faction: "wolf", alive: true }], eliminations: [] };
+    sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(noPhase));
+    expect(loadGameState()).toBeNull();
+  });
+});
+
+describe("voteOut", () => {
+  const game = startDayOne(["Anna"], ["Ben", "Chi"], 1);
+
+  it("hangs a survivor and records it as today's vote", () => {
+    const next = voteOut(game, 0);
+
+    expect(next.players[0].alive).toBe(false);
+    expect(survivorIndexes(next)).toEqual([1]);
+    expect(hasVoted(game)).toBe(false);
+    expect(hasVoted(next)).toBe(true);
+    expect(todaysEliminations(next).map(({ player, cause }) => [player.name, cause])).toEqual([
+      ["Chi", "wolves"],
+      ["Anna", "vote"],
+    ]);
+  });
+
+  it("ignores players already out and a second vote on the same day", () => {
+    expect(voteOut(game, 2)).toBe(game);
+    expect(voteOut(game, 9)).toBe(game);
+
+    const voted = voteOut(game, 0);
+    expect(voteOut(voted, 1)).toBe(voted);
+  });
+});
+
+describe("winner", () => {
+  const game = startDayOne(["Anna"], ["Ben", "Chi", "Dan"], 0);
+
+  it("is nobody while the wolves are outnumbered", () => {
+    // 1 wolf vs 2 villagers.
+    expect(winner(game)).toBeNull();
+  });
+
+  it("is the village once every wolf is out", () => {
+    expect(winner(voteOut(game, 0))).toBe("village");
+  });
+
+  it("is the wolves once they match the villagers left", () => {
+    // 1 wolf vs 1 villager.
+    expect(winner(voteOut(game, 2))).toBe("wolf");
+  });
+});
+
+describe("clearGame", () => {
+  it("forgets the deck and the game in progress", () => {
+    saveGameSetup({ players: 12, roles: DECK });
+    saveGameState(startDayOne(["Anna"], ["Ben"], 0));
+
+    clearGame();
+
+    expect(loadGameSetup()).toBeNull();
+    expect(loadGameState()).toBeNull();
+  });
+});
+
+describe("next nights", () => {
+  // Day 1: Anna and Eve (wolves); Chi died on night 1. Ben, Dan, Fay, Gus still alive.
+  const dayOne = startDayOne(["Anna", "Eve"], ["Ben", "Chi", "Dan", "Fay", "Gus"], 1);
+
+  it("start only after today's vote, and only while nobody has won", () => {
+    expect(canStartNextNight(dayOne)).toBe(false);
+    expect(startNextNight(dayOne)).toBe(dayOne);
+
+    const voted = voteOut(dayOne, 6);
+    expect(canStartNextNight(voted)).toBe(true);
+    expect(startNextNight(voted)).toEqual({ ...voted, day: 2, phase: "night" });
+
+    // 2 wolves vs 1 villager: the wolves have won.
+    const over = { ...voted, players: voted.players.map((player, index) => ({ ...player, alive: index < 2 || index === 2 })) };
+    expect(canStartNextNight(over)).toBe(false);
+  });
+
+  it("let the wolves kill a living villager, which starts the next day", () => {
+    const night = startNextNight(voteOut(dayOne, 6));
+    expect(villagerTargets(night)).toEqual([2, 4, 5]);
+
+    const day = wolvesKill(night, 4);
+    expect(day.phase).toBe("day");
+    expect(day.day).toBe(2);
+    expect(day.players[4].alive).toBe(false);
+    expect(todaysEliminations(day)).toEqual([{ player: { ...night.players[4], alive: false }, cause: "wolves", day: 2 }]);
+    expect(hasVoted(day)).toBe(false);
+  });
+
+  it("ignore wolves, the dead, and kills outside the night", () => {
+    const night = startNextNight(voteOut(dayOne, 6));
+
+    expect(wolvesKill(night, 0)).toBe(night);
+    expect(wolvesKill(night, 3)).toBe(night);
+    expect(wolvesKill(dayOne, 2)).toBe(dayOne);
   });
 });

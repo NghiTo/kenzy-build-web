@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import VaultGuard from "@/components/VaultGuard";
-import WerewolfNightScreen from "@/components/WerewolfNightScreen";
+import NightScreen from "@/components/werewolf/NightScreen";
 import { WEREWOLF_NIGHT_TEXT } from "@/constants";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function WerewolfNightPage() {
   return (
     <VaultGuard>
-      <WerewolfNightScreen />
+      <NightScreen />
     </VaultGuard>
   );
 }

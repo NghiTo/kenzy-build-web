@@ -1,5 +1,5 @@
 import { renderWithTheme, screen } from "@/test/render";
-import { COMMON_TEXT, WEREWOLF_NIGHT_TEXT } from "@/constants";
+import { COMMON_TEXT, WEREWOLF_GAME_TEXT, WEREWOLF_NIGHT_TEXT } from "@/constants";
 import PageHeader from "..";
 
 describe("PageHeader", () => {
@@ -16,10 +16,10 @@ describe("PageHeader", () => {
       <PageHeader
         eyebrow={WEREWOLF_NIGHT_TEXT.eyebrow}
         heading={WEREWOLF_NIGHT_TEXT.heading}
-        leading={WEREWOLF_NIGHT_TEXT.exitLabel}
+        leading={WEREWOLF_GAME_TEXT.exitLabel}
       />,
     );
 
-    expect(screen.getByText(WEREWOLF_NIGHT_TEXT.exitLabel)).toBeInTheDocument();
+    expect(screen.getByText(WEREWOLF_GAME_TEXT.exitLabel)).toBeInTheDocument();
   });
 });

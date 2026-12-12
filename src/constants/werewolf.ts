@@ -4,6 +4,9 @@ import type { Faction, FactionFilter, RoleCounts, RoleDefinition, RoleId } from 
 // sessionStorage key for the deck passed from setup to the night screen.
 export const WEREWOLF_SETUP_STORAGE_KEY = "werewolf_setup";
 
+// The game in progress (players, who is alive), handed from night to day.
+export const WEREWOLF_GAME_STORAGE_KEY = "werewolf_game";
+
 export const WEREWOLF_PLAYER_LIMITS = { min: 6, max: 24 } as const;
 
 // Balance rule: at most 1 wolf per this many players (6 players → 1 wolf, 8 → 2, 12 → 3),

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import VaultGuard from "@/components/VaultGuard";
-import WerewolfSetupScreen from "@/components/WerewolfSetupScreen";
+import SetupScreen from "@/components/werewolf/SetupScreen";
 import { WEREWOLF_SETUP_TEXT } from "@/constants";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function WerewolfSetupPage() {
   return (
     <VaultGuard>
-      <WerewolfSetupScreen />
+      <SetupScreen />
     </VaultGuard>
   );
 }
