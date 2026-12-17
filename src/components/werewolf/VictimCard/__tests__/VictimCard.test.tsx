@@ -8,6 +8,14 @@ const VOTE: EliminationRecord = { player: { name: "Anna", faction: "wolf", alive
 const { causes } = WEREWOLF_DAY_TEXT;
 
 describe("VictimCard", () => {
+  it("shows only the heading after a night without deaths", () => {
+    renderWithTheme(<VictimCard eliminations={[]} />);
+
+    expect(screen.getByRole("article", { name: WEREWOLF_DAY_TEXT.victimHeading(0) })).toBeInTheDocument();
+    expect(screen.queryByText(WEREWOLF_DAY_TEXT.eliminatedBadge)).not.toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
   it("counts everyone eliminated and lists them with how they left", () => {
     const { container } = renderWithTheme(<VictimCard eliminations={[NIGHT, VOTE]} />);
 

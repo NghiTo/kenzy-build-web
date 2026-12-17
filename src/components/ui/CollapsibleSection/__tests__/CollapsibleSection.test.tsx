@@ -54,4 +54,16 @@ describe("CollapsibleSection", () => {
     await userEvent.click(toggle);
     expect(screen.getAllByRole("listitem")).toHaveLength(PLAYERS.length);
   });
+
+  it("keeps the footer when folded", async () => {
+    const footer = "Footer";
+    renderWithTheme(
+      <CollapsibleSection title="Title" meta="Meta" toggleLabel="Toggle" footer={footer}>
+        {null}
+      </CollapsibleSection>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Toggle" }));
+    expect(screen.getByText(footer)).toBeVisible();
+  });
 });

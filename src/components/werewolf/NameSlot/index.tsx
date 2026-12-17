@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import FactionTile from "@/components/werewolf/FactionTile";
 import { Badge } from "@/components/ui/Badge";
 import { TextField } from "@/components/ui/Field";
@@ -16,10 +16,20 @@ type NameSlotProps = {
   witch?: boolean;
   value: string;
   onChange: (index: number, value: string) => void;
+  // What this role does tonight, under the name.
+  children?: ReactNode;
 };
 
 // One player card on the night screen: which role it is, and who plays it.
-export default function NameSlot({ faction, index, number = index + 1, witch = false, value, onChange }: NameSlotProps) {
+export default function NameSlot({
+  faction,
+  index,
+  number = index + 1,
+  witch = false,
+  value,
+  onChange,
+  children,
+}: NameSlotProps) {
   const inputId = useId();
   const text = WEREWOLF_NIGHT_TEXT.factions[faction];
   const slotText = witch ? WEREWOLF_NIGHT_TEXT.witch : text;
@@ -46,6 +56,7 @@ export default function NameSlot({ faction, index, number = index + 1, witch = f
         // suppressHydrationWarning: browsers (e.g. Chrome on iOS) tag inputs with their own attributes.
         suppressHydrationWarning
       />
+      {children}
     </Slot>
   );
 }

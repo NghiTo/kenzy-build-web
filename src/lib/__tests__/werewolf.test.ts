@@ -11,7 +11,7 @@ import {
   clampPlayerCount,
   loadGameSetup,
   loadGameState,
-  namedTarget,
+  matchName,
   villageSlot,
   nightProgress,
   parsePlayerCount,
@@ -20,7 +20,9 @@ import {
   startDayOne,
   startNextNight,
   villagerTargets,
-  wolvesKill,
+  endNight,
+  livingWitch,
+  poisonTargets,
   summarizeDeck,
   survivorIndexes,
   survivors,
@@ -29,6 +31,7 @@ import {
   voteOut,
   winner,
 } from "../werewolf";
+import type { GameState, NameMatch, WitchTurn } from "@/types/werewolf";
 
 const DECK = { ...WEREWOLF_DEFAULT_SETUP.roles, werewolf: 3, villager: 9 };
 
@@ -108,11 +111,18 @@ describe("saveGameSetup / loadGameSetup", () => {
   });
 });
 
-describe("namedTarget", () => {
-  it("keeps the target only while that villager has a name", () => {
-    expect(namedTarget(["Anna", "  "], 0)).toBe(0);
-    expect(namedTarget(["Anna", "  "], 1)).toBeNull();
-    expect(namedTarget(["Anna"], null)).toBeNull();
+describe("matchName", () => {
+  const names = ["Anna", "Thảo Vy", "", "Ben", "ben"];
+
+  it("finds the one player with that name, ignoring capitals, spacing and accent encoding", () => {
+    expect(matchName(names, " anna ")).toEqual({ status: "found", index: 0 });
+    expect(matchName(names, "thảo  vy".normalize("NFD"))).toEqual({ status: "found", index: 1 });
+  });
+
+  it("tells blank, unknown and shared names apart", () => {
+    expect(matchName(names, "  ")).toEqual({ status: "blank" });
+    expect(matchName(names, "Thao Vy")).toEqual({ status: "unknown" });
+    expect(matchName(names, "Ben")).toEqual({ status: "duplicate" });
   });
 });
 
@@ -126,8 +136,13 @@ describe("villageSlot", () => {
 });
 
 describe("nightProgress", () => {
+  const blank = { status: "blank" } as const;
+  const unknown = { status: "unknown" } as const;
+  const duplicate = { status: "duplicate" } as const;
+  const found = { status: "found", index: 0 } as const;
+
   it("counts the missing names first", () => {
-    expect(nightProgress(["Wolf", ""], ["Anna", " "], 0)).toEqual({
+    expect(nightProgress(["Wolf", "", "Anna", " "], unknown, unknown)).toEqual({
       filled: 2,
       total: 4,
       missing: 2,
@@ -135,12 +150,16 @@ describe("nightProgress", () => {
     });
   });
 
-  it("asks for a target once everyone is named", () => {
-    expect(nightProgress(["Wolf"], ["Anna"], null).status).toBe("missingTarget");
-  });
+  it("then needs a victim who is one villager, and a valid poison target if there is one", () => {
+    const status = (...matches: [NameMatch, NameMatch]) => nightProgress(["Wolf", "Anna"], ...matches).status;
 
-  it("is ready with every name and a named target", () => {
-    expect(nightProgress(["Wolf"], ["Anna", "Ben"], 1)).toEqual({ filled: 3, total: 3, missing: 0, status: "ready" });
+    expect(status(blank, blank)).toBe("missingTarget");
+    expect(status(unknown, blank)).toBe("badTarget");
+    expect(status(duplicate, blank)).toBe("badTarget");
+    expect(status(found, unknown)).toBe("badPoison");
+    expect(status(found, duplicate)).toBe("badPoison");
+    expect(status(found, blank)).toBe("ready");
+    expect(status(found, found)).toBe("ready");
   });
 });
 
@@ -233,7 +252,27 @@ describe("startDayOne", () => {
         { name: "Chi", faction: "village", alive: false },
       ],
       eliminations: [{ player: 2, cause: "wolves", day: 1 }],
+      witch: null,
     });
+  });
+
+  it("lets the Witch heal the victim and poison someone", () => {
+    const names = [["Anna"], ["Ben", "Chi"], 1] as const;
+    const after = (heal: boolean, poison: number | null) => {
+      const day = startDayOne(...names, { heal, poison });
+      expect(survivorIndexes(day)).toEqual([0, 1, 2].filter((i) => !day.eliminations.some((e) => e.player === i)));
+      return day.eliminations.map(({ player, cause }) => [player, cause]);
+    };
+
+    expect(after(true, null)).toEqual([]);
+    expect(after(true, 0)).toEqual([[0, "poison"]]);
+    expect(after(false, 0)).toEqual([
+      [2, "wolves"],
+      [0, "poison"],
+    ]);
+    // The same player cannot die twice, but healing does not protect from poison.
+    expect(after(false, 2)).toEqual([[2, "wolves"]]);
+    expect(after(true, 2)).toEqual([[2, "poison"]]);
   });
 
   it("lists the survivors and last night's victims", () => {
@@ -249,7 +288,7 @@ describe("saveGameState / loadGameState", () => {
   afterEach(() => sessionStorage.clear());
 
   it("round-trips the game through sessionStorage", () => {
-    const game = startDayOne(["Anna"], ["Ben"], 0);
+    const game = startDayOne(["Anna"], ["Ben"], 0, { heal: false, poison: 0 }, true);
     saveGameState(game);
 
     expect(loadGameState()).toEqual(game);
@@ -261,7 +300,7 @@ describe("saveGameState / loadGameState", () => {
     sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, "not json");
     expect(loadGameState()).toBeNull();
 
-    const badFaction = { day: 1, phase: "day", players: [{ name: "Anna", faction: "seer", alive: true }], eliminations: [] };
+    const badFaction = { day: 1, phase: "day", players: [{ name: "Anna", faction: "seer", alive: true }], eliminations: [], witch: null };
     sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(badFaction));
     expect(loadGameState()).toBeNull();
 
@@ -270,12 +309,17 @@ describe("saveGameState / loadGameState", () => {
       phase: "day",
       players: [{ name: "Anna", faction: "wolf", alive: true }],
       eliminations: [{ player: 3, cause: "wolves", day: 1 }],
+      witch: null,
     };
     sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(badVictim));
     expect(loadGameState()).toBeNull();
 
-    const noPhase = { day: 1, players: [{ name: "Anna", faction: "wolf", alive: true }], eliminations: [] };
+    const noPhase = { day: 1, players: [{ name: "Anna", faction: "wolf", alive: true }], eliminations: [], witch: null };
     sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(noPhase));
+    expect(loadGameState()).toBeNull();
+
+    const badWitch = { ...noPhase, phase: "day", witch: { player: 5, healUsed: false, poisonUsed: false } };
+    sessionStorage.setItem(WEREWOLF_GAME_STORAGE_KEY, JSON.stringify(badWitch));
     expect(loadGameState()).toBeNull();
   });
 });
@@ -356,7 +400,7 @@ describe("next nights", () => {
     const night = startNextNight(voteOut(dayOne, 6));
     expect(villagerTargets(night)).toEqual([2, 4, 5]);
 
-    const day = wolvesKill(night, 4);
+    const day = endNight(night, 4);
     expect(day.phase).toBe("day");
     expect(day.day).toBe(2);
     expect(day.players[4].alive).toBe(false);
@@ -367,8 +411,55 @@ describe("next nights", () => {
   it("ignore wolves, the dead, and kills outside the night", () => {
     const night = startNextNight(voteOut(dayOne, 6));
 
-    expect(wolvesKill(night, 0)).toBe(night);
-    expect(wolvesKill(night, 3)).toBe(night);
-    expect(wolvesKill(dayOne, 2)).toBe(dayOne);
+    expect(endNight(night, 0)).toBe(night);
+    expect(endNight(night, 3)).toBe(night);
+    expect(endNight(dayOne, 2)).toBe(dayOne);
+  });
+});
+
+describe("the Witch on later nights", () => {
+  // Anna and Eve (wolves), Wendy (2, the Witch), Ben (3, dead), Chi (4), Dan (5), Fay (6), Gus (7, voted out).
+  const nightTwo = (turn?: WitchTurn) =>
+    startNextNight(voteOut(startDayOne(["Anna", "Eve"], ["Wendy", "Ben", "Chi", "Dan", "Fay", "Gus"], 1, turn, true), 7));
+  const deaths = (game: GameState) =>
+    game.eliminations.filter(({ day }) => day === 2).map(({ player, cause }) => [player, cause]);
+
+  it("remembers who she is and which potions are spent", () => {
+    expect(nightTwo().witch).toEqual({ player: 2, healUsed: false, poisonUsed: false });
+    expect(nightTwo({ heal: false, poison: 6 }).witch).toEqual({ player: 2, healUsed: false, poisonUsed: true });
+    expect(poisonTargets(nightTwo())).toEqual([0, 1, 4, 5, 6]);
+  });
+
+  it("heals the victim and poisons someone, spending both potions", () => {
+    const day = endNight(nightTwo(), 4, { heal: true, poison: 0 });
+
+    expect(deaths(day)).toEqual([[0, "poison"]]);
+    expect(day.players[4].alive).toBe(true);
+    expect(day.players[0].alive).toBe(false);
+    expect(day.witch).toEqual({ player: 2, healUsed: true, poisonUsed: true });
+  });
+
+  it("cannot use a spent potion, or poison herself or the dead", () => {
+    const night = nightTwo();
+    const spent = { ...night, witch: { player: 2, healUsed: true, poisonUsed: true } };
+
+    expect(deaths(endNight(spent, 4, { heal: true, poison: 0 }))).toEqual([[4, "wolves"]]);
+    for (const poison of [2, 3]) {
+      const day = endNight(night, 4, { heal: false, poison });
+      expect(deaths(day)).toEqual([[4, "wolves"]]);
+      expect(day.witch?.poisonUsed).toBe(false);
+    }
+  });
+
+  it("still acts the night she is killed, but not once she is out", () => {
+    const killed = endNight(nightTwo(), 2, { heal: false, poison: 0 });
+    expect(deaths(killed)).toEqual([
+      [2, "wolves"],
+      [0, "poison"],
+    ]);
+    expect(livingWitch(killed)).toBeNull();
+
+    const later: GameState = { ...killed, phase: "night", day: 3 };
+    expect(endNight(later, 4, { heal: true, poison: 5 }).players[4].alive).toBe(false);
   });
 });

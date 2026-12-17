@@ -15,11 +15,14 @@ import type {
   GameWinner,
   GameSetup,
   GameState,
+  NameMatch,
   NightProgress,
   NightStatus,
   RoleCounts,
   RoleDefinition,
   RoleId,
+  WitchState,
+  WitchTurn,
 } from "@/types/werewolf";
 
 // Keeps a player count inside the supported range.
@@ -124,38 +127,62 @@ export function villageSlot(index: number, witches: number): { witch: boolean; n
   return index < witches ? { witch: true, number: index + 1 } : { witch: false, number: index - witches + 1 };
 }
 
-// The wolves' target only counts while that villager still has a name.
-export function namedTarget(villagerNames: readonly string[], target: number | null): number | null {
-  return target !== null && isNamed(villagerNames[target]) ? target : null;
+// Names match whatever their capitals, spacing or way of encoding accents ("Vy" typed on iOS or Android).
+const nameKey = (name: string) => name.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
+
+// Finds the player a typed name stands for. Only a single match counts as found.
+export function matchName(names: readonly string[], typed: string): NameMatch {
+  if (!isNamed(typed)) return { status: "blank" };
+  const key = nameKey(typed);
+  const matches = names.flatMap((name, index) => (nameKey(name) === key ? [index] : []));
+  if (matches.length === 0) return { status: "unknown" };
+  return matches.length > 1 ? { status: "duplicate" } : { status: "found", index: matches[0] };
 }
 
-// How far the host is through naming every player and picking the wolves' target.
-export function nightProgress(
-  wolfNames: readonly string[],
-  villagerNames: readonly string[],
-  target: number | null,
-): NightProgress {
-  const names = [...wolfNames, ...villagerNames];
+// How far the host is through the first night: every player named, a wolf victim who is
+// one of the villagers, and (only if typed) a player for the Witch to poison.
+export function nightProgress(names: readonly string[], target: NameMatch, poison: NameMatch): NightProgress {
   const filled = names.filter(isNamed).length;
   const missing = names.length - filled;
   let status: NightStatus = "ready";
   if (missing > 0) status = "missingNames";
-  else if (namedTarget(villagerNames, target) === null) status = "missingTarget";
+  else if (target.status === "blank") status = "missingTarget";
+  else if (target.status !== "found") status = "badTarget";
+  else if (poison.status === "unknown" || poison.status === "duplicate") status = "badPoison";
   return { filled, total: names.length, missing, status };
 }
 
-// Ends the first night: every named player joins the game and the wolves' target is eliminated.
-export function startDayOne(wolfNames: readonly string[], villagerNames: readonly string[], target: number): GameState {
-  const wolves = wolfNames.map((name): GamePlayer => ({ name: name.trim(), faction: "wolf", alive: true }));
-  const villagers = villagerNames.map(
-    (name, index): GamePlayer => ({ name: name.trim(), faction: "village", alive: index !== target }),
+const NO_POTIONS: WitchTurn = { heal: false, poison: null };
+
+// Who dies in a night: the wolves' victim unless the Witch heals them, then anyone she poisons.
+function nightDeaths(victim: number, { heal, poison }: WitchTurn, day: number): Elimination[] {
+  const deaths: Elimination[] = heal ? [] : [{ player: victim, cause: "wolves", day }];
+  // Poison on someone the wolves already killed changes nothing.
+  if (poison !== null && (heal || poison !== victim)) deaths.push({ player: poison, cause: "poison", day });
+  return deaths;
+}
+
+// Ends the first night: every named player joins the game and the night's victims are eliminated.
+// `target` is an index into `villagerNames`, where the Witch (if any) comes first.
+export function startDayOne(
+  wolfNames: readonly string[],
+  villagerNames: readonly string[],
+  target: number,
+  turn: WitchTurn = NO_POTIONS,
+  hasWitch = false,
+): GameState {
+  const eliminations = nightDeaths(wolfNames.length + target, turn, 1);
+  const players = [...wolfNames, ...villagerNames].map(
+    (name, index): GamePlayer => ({
+      name: name.trim(),
+      faction: index < wolfNames.length ? "wolf" : "village",
+      alive: !eliminations.some((entry) => entry.player === index),
+    }),
   );
-  return {
-    day: 1,
-    phase: "day",
-    players: [...wolves, ...villagers],
-    eliminations: [{ player: wolves.length + target, cause: "wolves", day: 1 }],
-  };
+  const witch = hasWitch
+    ? { player: wolfNames.length, healUsed: turn.heal, poisonUsed: turn.poison !== null }
+    : null;
+  return { day: 1, phase: "day", players, eliminations, witch };
 }
 
 // Hands the game in progress to the next screen (kept for this browser tab session).
@@ -193,21 +220,35 @@ function isElimination(value: unknown, playerCount: number): value is Eliminatio
     Number.isInteger(player) &&
     player >= 0 &&
     player < playerCount &&
-    (cause === "wolves" || cause === "vote") &&
+    (cause === "wolves" || cause === "poison" || cause === "vote") &&
     Number.isInteger(day)
+  );
+}
+
+function isWitchState(value: unknown, playerCount: number): value is WitchState {
+  if (typeof value !== "object" || value === null) return false;
+  const { player, healUsed, poisonUsed } = value as Partial<WitchState>;
+  return (
+    typeof player === "number" &&
+    Number.isInteger(player) &&
+    player >= 0 &&
+    player < playerCount &&
+    typeof healUsed === "boolean" &&
+    typeof poisonUsed === "boolean"
   );
 }
 
 function isGameState(value: unknown): value is GameState {
   if (typeof value !== "object" || value === null) return false;
-  const { day, phase, players, eliminations } = value as Partial<GameState>;
+  const { day, phase, players, eliminations, witch } = value as Partial<GameState>;
   return (
     Number.isInteger(day) &&
     (phase === "night" || phase === "day") &&
     Array.isArray(players) &&
     players.every(isGamePlayer) &&
     Array.isArray(eliminations) &&
-    eliminations.every((entry) => isElimination(entry, players.length))
+    eliminations.every((entry) => isElimination(entry, players.length)) &&
+    (witch === null || isWitchState(witch, players.length))
   );
 }
 
@@ -277,14 +318,35 @@ export function startNextNight(game: GameState): GameState {
   return canStartNextNight(game) ? { ...game, day: game.day + 1, phase: "night" } : game;
 }
 
-// Ends a night: the villager the wolves picked is eliminated and the day begins.
-// Ignores anyone who is not a living villager.
-export function wolvesKill(game: GameState, player: number): GameState {
-  if (game.phase !== "night" || !villagerTargets(game).includes(player)) return game;
+// The Witch while she is alive to take her turn, or null.
+export function livingWitch(game: GameState): WitchState | null {
+  return game.witch && game.players[game.witch.player].alive ? game.witch : null;
+}
+
+// Indexes of the players the Witch can poison: everyone alive but herself.
+export function poisonTargets(game: GameState): number[] {
+  return survivorIndexes(game).filter((index) => index !== game.witch?.player);
+}
+
+// Ends a night after the first: the wolves' victim and anyone the Witch poisons are eliminated and
+// the day begins. Ignores a victim who is not a living villager, and potions she cannot use.
+export function endNight(game: GameState, victim: number, turn: WitchTurn = NO_POTIONS): GameState {
+  if (game.phase !== "night" || !villagerTargets(game).includes(victim)) return game;
+  const witch = livingWitch(game);
+  const heal = turn.heal && witch !== null && !witch.healUsed;
+  const canPoison = witch !== null && !witch.poisonUsed;
+  const poison =
+    canPoison && turn.poison !== null && poisonTargets(game).includes(turn.poison) ? turn.poison : null;
+  const deaths = nightDeaths(victim, { heal, poison }, game.day);
   return {
     ...game,
     phase: "day",
-    players: game.players.map((entry, index) => (index === player ? { ...entry, alive: false } : entry)),
-    eliminations: [...game.eliminations, { player, cause: "wolves", day: game.day }],
+    players: game.players.map((entry, index) =>
+      deaths.some(({ player }) => player === index) ? { ...entry, alive: false } : entry,
+    ),
+    eliminations: [...game.eliminations, ...deaths],
+    witch: witch
+      ? { ...witch, healUsed: witch.healUsed || heal, poisonUsed: witch.poisonUsed || poison !== null }
+      : game.witch,
   };
 }

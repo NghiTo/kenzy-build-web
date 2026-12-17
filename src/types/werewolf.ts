@@ -28,7 +28,10 @@ export type GameSetup = {
 // Factions that get named player slots on the first night.
 export type NightFaction = "wolf" | "village";
 
-export type NightStatus = "missingNames" | "missingTarget" | "ready";
+export type NightStatus = "missingNames" | "missingTarget" | "badTarget" | "badPoison" | "ready";
+
+// What a typed name points at: nothing typed, nobody, several players, or exactly one.
+export type NameMatch = { status: "blank" | "unknown" | "duplicate" } | { status: "found"; index: number };
 
 export type NightProgress = {
   filled: number;
@@ -59,8 +62,16 @@ export type GamePlayer = {
 // The side that has won the game.
 export type GameWinner = NightFaction;
 
-// How a player left the game: killed by the wolves at night, or hanged by the village vote.
-export type EliminationCause = "wolves" | "vote";
+// How a player left the game: killed by the wolves or the Witch's poison at night, or hanged by the village vote.
+export type EliminationCause = "wolves" | "poison" | "vote";
+
+// What the Witch does with her potions tonight.
+export type WitchTurn = {
+  // Saves the wolves' victim.
+  heal: boolean;
+  // Index into GameState.players of the player she poisons, or null.
+  poison: number | null;
+};
 
 export type Elimination = {
   // Index into GameState.players.
@@ -73,6 +84,14 @@ export type Elimination = {
 // Which half of the cycle the game is in. Night N comes before Day N.
 export type GamePhase = "night" | "day";
 
+// The Witch and what is left in her bag.
+export type WitchState = {
+  // Index into GameState.players.
+  player: number;
+  healUsed: boolean;
+  poisonUsed: boolean;
+};
+
 // The game in progress, handed between the night and day screens.
 export type GameState = {
   day: number;
@@ -81,6 +100,8 @@ export type GameState = {
   players: GamePlayer[];
   // In the order they happened.
   eliminations: Elimination[];
+  // Null when the deck has no Witch.
+  witch: WitchState | null;
 };
 
 // An elimination with the player it is about.

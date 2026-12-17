@@ -1,64 +1,53 @@
-import { useId } from "react";
-import { SelectField, SelectOption } from "@/components/ui/Field";
-import Icon from "@/components/ui/Icon";
+import { useId, type ReactNode } from "react";
+import NightCard from "@/components/werewolf/NightCard";
 import { Text } from "@/components/ui/Text";
-import { WEREWOLF_NIGHT_TEXT } from "@/constants";
-import { Card, CardHead, Info, Label, Section, Tile } from "./styles";
+import { Label } from "./styles";
 
-export type TargetOption = {
-  // Index of the villager the option stands for.
-  value: number;
-  label: string;
-  disabled?: boolean;
+// Spread onto the field so the card's title, hint and error describe it.
+export type TargetFieldProps = {
+  id: string;
+  "aria-describedby": string;
+  "aria-invalid": boolean;
 };
 
 type KillTargetCardProps = {
-  options: readonly TargetOption[];
+  title: string;
   hint: string;
-  // Value of the picked option, or null.
-  target: number | null;
-  onChange: (target: number | null) => void;
+  // Why the current target cannot be used, if anything is wrong with it.
+  error?: string | null;
+  // Renders the field: typed on the first night, picked from a list on later ones.
+  children: (field: TargetFieldProps) => ReactNode;
 };
 
-const { target: TEXT } = WEREWOLF_NIGHT_TEXT;
-
-// Pick the villager the wolves kill tonight.
-export default function KillTargetCard({ options, hint, target, onChange }: KillTargetCardProps) {
-  const headingId = useId();
-  const selectId = useId();
+// Card where the host records who the wolves kill tonight.
+export default function KillTargetCard({ title, hint, error = null, children }: KillTargetCardProps) {
+  const fieldId = useId();
   const hintId = useId();
+  const errorId = useId();
 
   return (
-    <Section aria-labelledby={headingId}>
-      <Text as="h2" $size="lg" id={headingId}>
-        {TEXT.heading}
-      </Text>
-      <Card>
-        <CardHead>
-          <Tile>
-            <Icon name="target" />
-          </Tile>
-          <Info>
-            <Label htmlFor={selectId}>{TEXT.title}</Label>
-            <Text id={hintId} $tone="onSurfaceVariant">
-              {hint}
-            </Text>
-          </Info>
-        </CardHead>
-        <SelectField
-          id={selectId}
-          aria-describedby={hintId}
-          value={target === null ? "" : String(target)}
-          onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}
-        >
-          <SelectOption value="">{TEXT.placeholder}</SelectOption>
-          {options.map(({ value, label, disabled }) => (
-            <SelectOption key={value} value={String(value)} disabled={disabled}>
-              {label}
-            </SelectOption>
-          ))}
-        </SelectField>
-      </Card>
-    </Section>
+    <NightCard
+      turn="wolf"
+      icon="target"
+      head={
+        <>
+          <Label htmlFor={fieldId}>{title}</Label>
+          <Text id={hintId} $tone="onSurfaceVariant">
+            {hint}
+          </Text>
+        </>
+      }
+    >
+      {children({
+        id: fieldId,
+        "aria-describedby": error ? `${hintId} ${errorId}` : hintId,
+        "aria-invalid": Boolean(error),
+      })}
+      {error && (
+        <Text id={errorId} $tone="error">
+          {error}
+        </Text>
+      )}
+    </NightCard>
   );
 }

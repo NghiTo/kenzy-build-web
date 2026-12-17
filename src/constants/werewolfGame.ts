@@ -9,6 +9,9 @@ export const WEREWOLF_GAME_TEXT = {
     cancel: "Stay",
     confirm: "Exit game",
   },
+  witchLabel: "Witch",
+  // A player in a dropdown, with their role.
+  playerWithRole: (name: string, role: string) => `${name} (${role})`,
   factionLabels: {
     wolf: "Werewolf",
     village: "Villager",

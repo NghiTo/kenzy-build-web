@@ -16,6 +16,8 @@ type CollapsibleSectionProps = {
   toggleLabel: string;
   // List items (<li>) shown while the section is open.
   children: ReactNode;
+  // Shown under the list, and stays when the list is folded away.
+  footer?: ReactNode;
 };
 
 // Titled list that the host can fold away. Starts open.
@@ -26,6 +28,7 @@ export default function CollapsibleSection({
   inlineMeta = false,
   toggleLabel,
   children,
+  footer,
 }: CollapsibleSectionProps) {
   const headingId = useId();
   const listId = useId();
@@ -55,6 +58,7 @@ export default function CollapsibleSection({
       <List id={listId} hidden={!expanded}>
         {children}
       </List>
+      {footer}
     </Section>
   );
 }

@@ -23,7 +23,7 @@ describe("NightScreen", () => {
     renderWithTheme(<NightScreen />);
 
     expect(screen.getByRole("heading", { level: 1, name: WEREWOLF_NIGHT_TEXT.heading })).toBeInTheDocument();
-    expect(screen.getAllByRole("textbox")).toHaveLength(3);
+    expect(screen.getAllByRole("textbox")).toHaveLength(4); // 3 players + the wolves' victim
     expect(replace).not.toHaveBeenCalled();
   });
 

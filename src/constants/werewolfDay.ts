@@ -7,10 +7,11 @@ export const WEREWOLF_DAY_TEXT = {
   gameOverEyebrow: "Werewolf · Game Over",
   heading: "Morning Phase",
   victimLabel: "Eliminated players",
-  victimHeading: (count: number) => `${count} eliminated`,
+  victimHeading: (count: number) => (count === 0 ? "No one eliminated" : `${count} eliminated`),
   eliminatedBadge: "Eliminated",
   causes: {
     wolves: { icon: "moon", label: "Night kill" },
+    poison: { icon: "potion", label: "Poisoned" },
     vote: { icon: "howToVote", label: "Voted out" },
   } satisfies Record<EliminationCause, { icon: IconName; label: string }>,
   survivorsTitle: "Surviving Players",

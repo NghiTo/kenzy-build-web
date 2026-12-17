@@ -32,16 +32,20 @@ export default function VictimCard({ eliminations }: VictimCardProps) {
             </Text>
           </Titles>
         </Lead>
-        <Badge $background="errorContainer" $color="onErrorContainer">
-          {WEREWOLF_DAY_TEXT.eliminatedBadge}
-        </Badge>
+        {eliminations.length > 0 && (
+          <Badge $background="errorContainer" $color="onErrorContainer">
+            {WEREWOLF_DAY_TEXT.eliminatedBadge}
+          </Badge>
+        )}
       </Head>
-      <VictimList>
-        {eliminations.map(({ player, cause }, index) => {
-          const { icon, label } = WEREWOLF_DAY_TEXT.causes[cause];
-          return <PlayerRow key={index} player={player} eliminated={{ icon, note: label }} />;
-        })}
-      </VictimList>
+      {eliminations.length > 0 && (
+        <VictimList>
+          {eliminations.map(({ player, cause }, index) => {
+            const { icon, label } = WEREWOLF_DAY_TEXT.causes[cause];
+            return <PlayerRow key={index} player={player} eliminated={{ icon, note: label }} />;
+          })}
+        </VictimList>
+      )}
     </Card>
   );
 }

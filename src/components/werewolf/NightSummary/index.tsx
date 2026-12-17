@@ -4,13 +4,12 @@ import { WEREWOLF_NIGHT_TEXT } from "@/constants";
 import { Phase, Pill } from "./styles";
 
 type NightSummaryProps = {
-  players: number;
-  wolves: number;
-  villagers: number;
+  // The table's make-up, e.g. how many wolves and villagers.
+  summary: string;
 };
 
 // Current phase on the left, the table's make-up on the right.
-export default function NightSummary({ players, wolves, villagers }: NightSummaryProps) {
+export default function NightSummary({ summary }: NightSummaryProps) {
   return (
     <Pill>
       <Phase>
@@ -20,7 +19,7 @@ export default function NightSummary({ players, wolves, villagers }: NightSummar
         </Text>
       </Phase>
       <Text as="span" $tone="onSurfaceVariant">
-        {WEREWOLF_NIGHT_TEXT.summary(players, wolves, villagers)}
+        {summary}
       </Text>
     </Pill>
   );
